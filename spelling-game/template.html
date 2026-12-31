@@ -2,7 +2,7 @@
 <html lang="th"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>คาเฟ่ตัวสะกด</title>
-<meta name="claude:search" content="เกมฝึกอ่านและสะกดคำไทยที่มีตัวสะกด 8 มาตรา ผู้เล่นเป็นพนักงานร้าน เสิร์ฟตัวสะกดให้ลูกค้าที่มาต่อแถว มี 5 เกม ได้แก่ ผสมเสียง เติมตัวสะกด อ่านแล้วเลือกภาพ คู่คำสับสน และเรียงคำ พร้อมหน้าสรุปผลสำหรับครู Thai spelling and phonics game with final consonants, a cute cartoon café street with chibi customers and an elephant mascot.">
+<meta name="claude:search" content="เกมฝึกอ่านและสะกดคำไทยที่มีตัวสะกด 8 มาตรา ผู้เล่นเป็นพนักงานร้าน เสิร์ฟตัวสะกดให้ลูกค้าที่มาต่อแถว มี 5 เกม ได้แก่ ผสมเสียง เติมตัวสะกด อ่านแล้วเลือกภาพ คู่คำสับสน และเรียงคำ มีปุ่มฟังเสียงอ่านทุกคำ พร้อมหน้าสรุปผลสำหรับครู Thai spelling and phonics game with final consonants, a cute cartoon café street with chibi customers and an elephant mascot.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mali:wght@500;700&family=Sarabun:wght@400;600;700&display=swap">
 <style>
 :root{color-scheme:light;--sky:#ffc94d;--ink:#4a2b20;--red:#d6335c;--deep:#8f1c3b;--dark:#54408f;--card:#fffaf0;--blue:#1f5fb4}
@@ -61,7 +61,7 @@ button{cursor:pointer}button:disabled{cursor:default}
 .slots{position:relative;display:flex;gap:8px;justify-content:center;margin:12px 0 14px}
 .slots span{width:clamp(50px,13vw,72px);height:84px;background:var(--card);border:3px solid var(--ink);border-radius:12px;display:grid;place-items:center;font:700 38px/1.4 Sarabun,sans-serif}.slots .t{border-color:var(--blue);color:var(--blue);border-width:4px}
 .words{display:flex;flex-wrap:wrap;gap:12px;padding:0;margin:14px 0 24px;list-style:none}
-.words li{background:var(--card);color:var(--ink);border-radius:14px;padding:8px 14px;display:flex;gap:10px;align-items:center;font:700 28px/1.5 Sarabun,sans-serif}.words svg{width:40px;height:40px}.words small{font-size:15px;font-weight:400}
+.words button{background:var(--card);color:var(--ink);border-radius:14px;padding:8px 14px;display:flex;gap:10px;align-items:center;font:700 28px/1.5 Sarabun,sans-serif}.words svg{width:40px;height:40px}.words small{font-size:15px;font-weight:400}
 .st{display:grid;grid-template-columns:6em 1fr 6.2em;gap:10px;align-items:center;padding:7px 0}.st .bar{background:#0002;flex:none}
 .panel{background:var(--card);border:3.5px solid var(--ink);border-radius:20px;padding:20px;margin:16px 0}
 label.ck{display:flex;gap:12px;align-items:flex-start;padding:8px 0;cursor:pointer}.ck input{width:26px;height:26px;min-height:0;flex:none;margin:2px 0;accent-color:var(--red)}
@@ -70,9 +70,13 @@ label.ck{display:flex;gap:12px;align-items:flex-start;padding:8px 0;cursor:point
 #app{min-height:100vh;display:flex;flex-direction:column}.ground{flex:1}
 .opts button[data-a^="p:"]{min-width:74px;padding:2px 13px;font-size:42px}.opts button.p[data-a]{min-width:0;padding:10px}
 .opts button:not([data-a^="p:"]){font:700 20px/1.5 Mali,Sarabun,sans-serif;min-height:56px;padding:6px 26px}
+.spk{width:26px;height:26px;flex:none;color:var(--blue)}.words .spk{width:26px;height:26px}
+.opts button.ear{display:inline-flex;align-items:center;gap:8px;padding:6px 16px}
+.hearall button{font:600 20px/1.5 Sarabun,sans-serif;padding:4px 14px}
 </style></head><body>
 <main id="app"></main><div id="live" class="sr" aria-live="polite"></div>
 <script id="ic" type="application/json">/*ICONS*/</script>
+<script id="vo" type="application/json">/*VOICE*/</script>
 <script>{
 const IC=JSON.parse(document.getElementById('ic').textContent),$=s=>document.querySelector(s),app=$('#app');
 const pic=(n,c='',l='')=>`<svg class="${c}" viewBox="0 0 32 32" ${l?`role="img" aria-label="${l}"`:'aria-hidden="true"'}>${IC[n]}</svg>`;
@@ -166,15 +170,18 @@ const MODES={
  spell:['เรียงคำ','แตะตัวอักษรทีละตัวจนเป็นคำ','bird']};
 // ---------- ข้อมูลที่จำไว้ในเครื่อง
 const KEY='thai-final-cafe-1';
-let D={cur:'ผู้เล่น 1',pl:{'ผู้เล่น 1':{}},set:{m:['ง','น','ม'],n:6,o:3,ch:false,tone:false,col:true,rate:.7}};
+let D={cur:'ผู้เล่น 1',pl:{'ผู้เล่น 1':{}},set:{m:['ง','น','ม'],n:6,o:3,ch:false,tone:false,col:true,sp:.85}};
 try{const o=JSON.parse(localStorage.getItem(KEY));if(o)D={...D,...o,set:{...D.set,...o.set}}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
 const S=()=>D.set,me=()=>{const p=D.pl[D.cur];p.s??={};p.c??={};return p};
 let V='home',R=null,draft='',arm='';
 // ---------- เสียงอ่าน
-let voice=null;const syn=window.speechSynthesis;
-const find=()=>{const had=voice;voice=syn?.getVoices().find(v=>/^th/i.test(v.lang))||null;if(!had&&voice&&(V==='home'||V==='teacher'))draw()};
-const say=(...t)=>{if(!voice)return;syn.cancel();for(const x of t){const u=new SpeechSynthesisUtterance(x);u.voice=voice;u.lang=voice.lang;u.rate=S().rate;syn.speak(u)}};
+const VO=JSON.parse($('#vo').textContent),au=new Audio(),urls={};let line=[];
+const url=x=>urls[x]??=URL.createObjectURL(new Blob([Uint8Array.from(atob(VO[x]),c=>c.charCodeAt())],{type:'audio/mpeg'}));
+// ใช้ตัวเล่นเสียงตัวเดียวต่อคิว เพื่อให้เล่นต่อเนื่องได้บนมือถือ
+const nextSound=()=>{const x=line.shift();if(!x)return;au.src=url(x);au.playbackRate=au.defaultPlaybackRate=S().sp;au.play().catch(()=>{})};
+au.addEventListener('ended',nextSound);
+const hush=()=>{line=[];au.pause()},say=(...t)=>{hush();line=t.filter(x=>VO[x]);nextSound()};
 const blend=w=>`${w.b} – ${M[w.f][1]} – ${w.w}`,sayBlend=w=>say(w.b,M[w.f][1],w.w);
 // ---------- ตรรกะเกม
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -189,7 +196,7 @@ function start(mode){
  R={mode,q:shuf(q),i:0,n:q.length,res:{}};V='play';prep();draw();
 }
 function prep(){
- const w=W[R.q[R.i]],k=S().o-1;R.no=[];R.ok=false;R.step=0;R.b='';R.msg='';R.hint=false;R.err=false;
+ const w=W[R.q[R.i]],k=S().o-1;R.no=[];R.ok=false;R.step=0;R.b='';R.msg='';R.hint=false;R.err=false;R.hp=false;
  if(R.mode==='fill'){const o=KEYS.filter(f=>f!==w.f),r=f=>(M[f][2]===M[w.f][2]?2:0)+(S().m.includes(f)?1:0);
   R.o=shuf([w.f,...shuf(o).sort((a,b)=>r(b)-r(a)).slice(0,k)])}
  if(R.mode==='read'){const out=[w];for(const x of shuf(W).sort((a,b)=>(b.w[0]===w.w[0])-(a.w[0]===w.w[0])))if(out.length<=k&&!out.some(y=>y.i===x.i||clash(y,x)))out.push(x);R.o=shuf(out.map(x=>x.i))}
@@ -209,7 +216,7 @@ function wrong(w,got,x){
 function pick(x){
  const w=cur();if(R.ok)return;R.err=false;
  if(R.mode==='fill')x===w.f?right(w):wrong(w,x,x);
- if(R.mode==='pair')x===w.w?right(w):wrong(w,x.slice(-1),x);
+ if(R.mode==='pair')if(x===w.w)right(w);else{wrong(w,x.slice(-1),x);say(x)}
  if(R.mode==='read'){+x===w.i?right(w):wrong(w,null,+x);}
  if(R.mode==='spell'){const j=+x,c=R.o[j],t=w.w[R.b.length];
   if(c===t){R.b+=c;R.used.push(j);R.msg='';if(R.b===w.w)right(w)}
@@ -217,6 +224,8 @@ function pick(x){
    R.msg=last?`ตัวสะกดของคำนี้ <b>${M[w.f][3]}</b> ลองอีกครั้งนะ`:R.b?`ต่อจาก <b>${R.b}</b> คือตัวไหนนะ ลองอีกครั้ง`:'ลองดูว่าตัวแรกที่เขียนคือตัวไหน'}}
  draw();
 }
+// จำคำที่ต้องกดฟังก่อนตอบ ในเกมอ่านแล้วเลือกภาพ
+function help(){if(R.mode!=='read'||R.ok||R.hp)return;R.hp=true;const l=me().l??={},w=cur().w;l[w]=(l[w]||0)+1;save()}
 function next(){R.i++;if(R.i>=R.q.length){V='done';save()}else prep();draw()}
 // ---------- ภาพ
 // ---------- ภาพวาดฉากและตัวละคร (วาดเองทั้งหมด)
@@ -264,6 +273,7 @@ const tray=(a,b,c='')=>`<div class="counter"><div class="dish">${CAKE}<b>${a}</b
 const hl=w=>S().col?`${w.slice(0,-1)}<span class="f">${w.slice(-1)}</span>`:w;
 const dot=c=>/[ัิ-ฺ็-๎]/.test(c)?'◌'+c:c;
 const btn=(a,t,c='',x='')=>`<button data-a="${a}" class="${c}" ${x}>${t}</button>`;
+const SPK='<svg class="spk" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 12h6l8-7v22l-8-7H4z" fill="currentColor"/><path d="M22 11q4 5 0 10M25.500 7q7 9 0 18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
 const who=()=>Object.keys(D.pl).map(n=>`<option ${n===D.cur?'selected':''}>${esc(n)}</option>`).join('');
 const views={
 home(){return`<section class="scene home">${HOMEART}<div class="w"><div class="row sp"><h1 class="board">คาเฟ่ตัวสะกด</h1>${btn('teacher','สำหรับครู')}</div></div></section>
@@ -271,12 +281,12 @@ home(){return`<section class="scene home">${HOMEART}<div class="w"><div class="r
 <h2>เลือกตัวสะกดที่จะฝึก</h2><div class="row chips" style="margin-bottom:10px">${KEYS.map(k=>btn('m:'+k,`<big>${k}</big> ${M[k][0]}`,'',`aria-pressed="${S().m.includes(k)}"`)).join('')}</div>
 <div class="row" style="margin-bottom:26px">${btn('g:งนม','ชุด ง น ม')}${btn('g:ยว','ชุด ย ว')}${btn('g:กดบ','ชุด ก ด บ')}${btn('g:'+KEYS.join(''),'ทั้ง 8 มาตรา')}</div>
 <h2>เลือกเกม</h2><div class="modes">${Object.entries(MODES).map(([k,m])=>btn('go:'+k,`${pic(m[2])}<span>${m[0]}<small>${m[1]}</small></span>`)).join('')}</div>
-${voice?'':'<p class="note">อุปกรณ์นี้ยังไม่พบเสียงอ่านภาษาไทย เกมเล่นได้ตามปกติ โดยให้ครูอ่านออกเสียงแทน ดูวิธีเปิดเสียงได้ที่หน้าสำหรับครู</p>'}</div></section>`},
+</div></section>`},
 play(){const w=cur(),m=R.mode;let top='',bot='',sh=R.err?'shake':'';
- const im=pic(w.img,'pic','ภาพของคำที่ต้องตอบ'),listen=voice?btn('say','ฟังเสียง'):'',fresh=!R.ok&&!R.no.length&&!R.b&&!R.hint&&!R.step&&!R.err;
+ const im=pic(w.img,'pic','ภาพของคำที่ต้องตอบ'),listen=btn('say',SPK+'ฟังคำนี้','ear'),slow=btn('spell',SPK+'ฟังทีละส่วน','ear'),fresh=!R.ok&&!R.no.length&&!R.b&&!R.hint&&!R.step&&!R.err;
  const whole=`<span class="big">${w.h}<span class="f">${w.f}</span></span>`,talk=x=>`<div class="talk">${queue(R.i,R.ok||R.step===2,fresh?'come':'')}<div class="bub">${x}</div></div>`;
  if(m==='learn'){top=talk(im+(R.step===2?whole:''))+(tray(w.b,R.step?w.f:null,R.step===1?'in':''));
-  bot=`<p class="say">${['อ่านเค้กก่อน: <b>'+w.b+'</b>','เติมแก้วตัวสะกด <b>'+w.f+'</b> ('+M[w.f][0]+')<br>'+M[w.f][3],'<b>'+blend(w)+'</b>'+(w.ch?'<br>คำนี้สระเปลี่ยนรูปเมื่อมีตัวสะกด':'')][R.step]}</p><div class="opts">${voice?btn('say','ฟังอีกครั้ง'):''}${R.step<2?btn('step',R.step?'อ่านเป็นคำ':'เติมตัวสะกด','go'):btn('next','คำต่อไป','go')}</div>`}
+  bot=`<p class="say">${['อ่านเค้กก่อน: <b>'+w.b+'</b>','เติมแก้วตัวสะกด <b>'+w.f+'</b> ('+M[w.f][0]+')<br>'+M[w.f][3],'<b>'+blend(w)+'</b>'+(w.ch?'<br>คำนี้สระเปลี่ยนรูปเมื่อมีตัวสะกด':'')][R.step]}</p><div class="opts">${btn('say',SPK+'ฟังอีกครั้ง','ear')}${R.step<2?btn('step',R.step?'อ่านเป็นคำ':'เติมตัวสะกด','go'):btn('next','คำต่อไป','go')}</div>`}
  else{
   if(m==='fill')top=talk(im+(R.ok?whole:''))+tray(w.b,R.ok?w.f:'',R.ok?'in':sh);
   if(m==='read')top=talk(`<span class="big ${sh}">${hl(w.w)}</span>`)+'<p class="q">ลูกค้าสั่งคำนี้ เลือกภาพให้ตรง</p>';
@@ -284,23 +294,24 @@ play(){const w=cur(),m=R.mode;let top='',bot='',sh=R.err?'shake':'';
   if(m==='spell')top=talk(im+(R.b?`<span class="big">${R.b}</span>`:''))+`<div class="slots ${sh}">${[...w.w].map((c,i,a)=>`<span class="${i===a.length-1?'t':''}">${i<R.b.length?dot(c):''}</span>`).join('')}</div>`;
   const cl=(x,a)=>(R.ok&&x===a?'yes ':'')+(R.no.includes(x)?'no ':''),ds=x=>R.ok||R.no.includes(x)?'disabled':'';
   const o=R.o.map((x,j)=>m==='fill'?btn('p:'+x,x,cl(x,w.f),ds(x)):m==='pair'?btn('p:'+x,hl(x),cl(x,w.w),ds(x)):m==='read'?btn('p:'+x,pic(W[x].img),'p '+cl(x,w.i),`${ds(x)} aria-label="ภาพที่ ${j+1}"`):btn('p:'+j,dot(x),R.used.includes(j)?'no':'',R.ok||R.used.includes(j)?'disabled':'')).join('');
-  const h={fill:'ดูภาพ พูดคำออกมา แล้วสังเกตปากตอนจบคำ',read:'อ่านส่วนหน้าก่อน แล้วเติมเสียงตัวสะกด',pair:'พูดชื่อภาพช้า ๆ แล้วดูตัวท้ายของแต่ละคำ',spell:'แตะตัวอักษรตามลำดับที่เขียน ช่องสีน้ำเงินคือตัวสะกด'}[m];
-  bot=`<div class="opts">${o}</div><p class="say">${R.msg||(R.hint?`แจกลูกคำ: <b>${w.b} – ${M[w.f][1]}</b>`:h)}</p><div class="opts row">${m==='read'?(R.ok?listen:R.hint?'':btn('hint','ช่วยแจกลูกคำ')):listen}${R.ok?btn('next',R.i+1<R.q.length?'ข้อต่อไป':'ดูผล','go'):''}</div>`}
+  const h={fill:'ดูภาพ พูดคำออกมา แล้วสังเกตปากตอนจบคำ',read:'ลองอ่านเองก่อน ถ้าอ่านไม่ได้ กดฟังทีละส่วนหรือฟังทั้งคำ',pair:'พูดชื่อภาพช้า ๆ แล้วดูตัวท้ายของแต่ละคำ',spell:'แตะตัวอักษรตามลำดับที่เขียน ช่องสีน้ำเงินคือตัวสะกด'}[m];
+  bot=`<div class="opts">${o}</div><p class="say">${R.msg||(R.hint?`แจกลูกคำ: <b>${w.b} – ${M[w.f][1]}</b>`:h)}</p><div class="opts row">${m==='read'||R.ok?slow+listen:listen}${R.ok?btn('next',R.i+1<R.q.length?'ข้อต่อไป':'ดูผล','go'):''}</div>`}
  return`<section class="scene stage">${PLAYART}<div class="w row" style="flex-wrap:nowrap">${btn('home','ออก')}<div class="bar" role="img" aria-label="ข้อ ${R.i+1} จาก ${R.q.length}"><i style="width:${R.i/R.q.length*100}%"></i></div><span class="lbl">${R.i+1}/${R.q.length}</span></div>${top}</section><section class="ground"><div class="w">${bot}</div></section>`},
 done(){const ids=Object.keys(R.res),good=ids.filter(i=>R.res[i]).length,L=R.mode==='learn',list=L?[...new Set(R.q)]:ids;
- return`<section class="scene stage">${PLAYART}<div class="w" style="text-align:center"><h1>เสิร์ฟครบแล้ว</h1><p style="font-size:20px;margin:0 auto">${L?`ฝึกผสมเสียงครบ ${list.length} คำ`:`ตอบถูกตั้งแต่ครั้งแรก <b>${good} จาก ${ids.length} คำ</b>`}</p></div><svg style="display:block;width:min(100%,620px);margin:auto" viewBox="0 0 480 190" aria-hidden="true">${[0,1,2,3,4].map(i=>chibi(i,60+i*90,182,1.1,1)).join('')}</svg></section><section class="ground"><div class="w"><h2>อ่านคำทั้งหมดอีกครั้ง</h2><ul class="words">${list.map(i=>{const w=W[i];return`<li>${pic(w.img)}<span>${w.w}</span>${!L&&!R.res[i]?'<small>ฝึกเพิ่ม</small>':''}</li>`}).join('')}</ul><div class="row">${btn('go:'+R.mode,'เล่นอีกรอบ','go')}${btn('home','เลือกเกมอื่น')}</div></div></section>`},
+ return`<section class="scene stage">${PLAYART}<div class="w" style="text-align:center"><h1>เสิร์ฟครบแล้ว</h1><p style="font-size:20px;margin:0 auto">${L?`ฝึกผสมเสียงครบ ${list.length} คำ`:`ตอบถูกตั้งแต่ครั้งแรก <b>${good} จาก ${ids.length} คำ</b>`}</p></div><svg style="display:block;width:min(100%,620px);margin:auto" viewBox="0 0 480 190" aria-hidden="true">${[0,1,2,3,4].map(i=>chibi(i,60+i*90,182,1.1,1)).join('')}</svg></section><section class="ground"><div class="w"><h2>อ่านคำทั้งหมดอีกครั้ง</h2><p>แตะที่คำเพื่อฟังเสียง</p><ul class="words">${list.map(i=>{const w=W[i];return`<li>${btn('hear:'+w.w,`${pic(w.img)}<span>${w.w}</span>${SPK}${!L&&!R.res[i]?'<small>ฝึกเพิ่ม</small>':''}`)}</li>`}).join('')}</ul><div class="row">${btn('go:'+R.mode,'เล่นอีกรอบ','go')}${btn('home','เลือกเกมอื่น')}</div></div></section>`},
 teacher(){const p=me(),c=Object.entries(p.c).sort((a,b)=>b[1]-a[1]).slice(0,5),s=S(),ck=(k,t,d)=>`<label class="ck" for="${k}"><input type="checkbox" id="${k}" ${s[k]?'checked':''}><span><b>${t}</b><br>${d}</span></label>`,sel=(k,a)=>`<select id="${k}">${a.map(([v,t])=>`<option value="${v}" ${s[k]==v?'selected':''}>${t}</option>`).join('')}</select>`;
  return`<div class="w" style="padding-block:18px 40px"><div class="row sp"><h1>สำหรับครู</h1>${btn('home','กลับหน้าเกม')}</div>
 <div class="panel"><h2>ผลการฝึก</h2><div class="row"><label class="lbl" for="who">นักเรียน</label><select id="who">${who()}</select></div>
 <p style="margin-top:12px">นับเฉพาะคำตอบครั้งแรกของแต่ละคำ ไม่รวมเกมผสมเสียง</p>${KEYS.map(k=>{const x=p.s[k];return`<div class="st"><span><b>${k}</b> ${M[k][0]}</span><span class="bar"><i style="width:${x?x[0]/x[1]*100:0}%"></i></span><span>${x?`ถูก ${x[0]}/${x[1]}`:'ยังไม่ได้เล่น'}</span></div>`}).join('')}
 <h3 style="margin-top:16px">ตัวสะกดที่สับสนบ่อย</h3>${c.length?c.map(([k,n])=>`<div class="row" style="margin-bottom:8px"><span>คำที่ลงท้าย <b>${k[0]}</b> ตอบเป็น <b>${k[1]}</b> ${n} ครั้ง</span>${btn('g:'+k,`ฝึกเฉพาะ ${k[0]} กับ ${k[1]}`)}</div>`).join(''):'<p>ยังไม่มีข้อมูล เมื่อเล่นแล้วตอบผิด คู่ที่สับสนจะขึ้นตรงนี้</p>'}
+<h3 style="margin-top:16px">คำที่กดฟังก่อนตอบ</h3><p>${Object.entries(p.l||{}).sort((a,b)=>b[1]-a[1]).slice(0,12).map(([w,n])=>`${w} (${n})`).join(', ')||'ยังไม่มี จะนับในเกมอ่านแล้วเลือกภาพ เพื่อดูว่าคำไหนนักเรียนยังอ่านเองไม่ได้'}</p>
 <div class="row" style="margin-top:16px">${btn('clear',arm==='clear'?'แตะอีกครั้งเพื่อล้างผล':'ล้างผลของคนนี้')}${Object.keys(D.pl).length>1?btn('del',arm==='del'?'แตะอีกครั้งเพื่อลบ':'ลบชื่อนี้'):''}</div></div>
 <div class="panel"><h2>เพิ่มนักเรียน</h2><form class="row" id="add"><label class="sr" for="nm">ชื่อนักเรียน</label><input id="nm" maxlength="24" placeholder="ชื่อเล่นหรือเลขที่" value="${esc(draft)}" autocomplete="off"><button class="go">เพิ่ม</button></form><p class="note" style="margin:10px 0 0">ชื่อและผลเก็บอยู่ในเบราว์เซอร์ของเครื่องนี้เท่านั้น ไม่ตามไปเครื่องอื่น และจะหายไปถ้าล้างข้อมูลเบราว์เซอร์</p></div>
-<div class="panel"><h2>ปรับความยาก</h2><div class="row"><label for="n">จำนวนคำต่อรอบ</label>${sel('n',[4,6,8,10].map(x=>[x,x+' คำ']))}<label for="o">ตัวเลือกต่อข้อ</label>${sel('o',[[2,'2 ตัวเลือก'],[3,'3 ตัวเลือก']])}<label for="rate">ความเร็วเสียง</label>${sel('rate',[[.5,'ช้ามาก'],[.7,'ช้า'],[.95,'ปกติ']])}</div>
+<div class="panel"><h2>ปรับความยาก</h2><div class="row"><label for="n">จำนวนคำต่อรอบ</label>${sel('n',[4,6,8,10].map(x=>[x,x+' คำ']))}<label for="o">ตัวเลือกต่อข้อ</label>${sel('o',[[2,'2 ตัวเลือก'],[3,'3 ตัวเลือก']])}<label for="sp">ความเร็วเสียง</label>${sel('sp',[[.7,'ช้ามาก'],[.85,'ช้า'],[1,'ปกติ']])}</div>
 ${ck('ch','รวมคำที่สระเปลี่ยนรูป','เช่น มด (โมะ + ด) ฟัน (ฟะ + น) เป็ด (เปะ + ด) ควรเปิดเมื่ออ่านคำสระคงรูปได้คล่องแล้ว')}${ck('tone','รวมคำที่มีวรรณยุกต์','ได้แก่ ข้าว ข่าว ว่าว และ ยิ้ม')}${ck('col','เน้นสีตัวสะกด','ให้ตัวสะกดในคำเป็นสีน้ำเงิน ปิดเมื่อพร้อมอ่านแบบไม่มีตัวช่วย')}</div>
 <div class="panel"><h2>ลำดับการฝึกที่แนะนำ</h2><ol><li>เริ่มที่ 2 ตัวสะกดที่เสียงต่างกันชัด เช่น ม กับ ก</li><li>เล่นผสมเสียงก่อน ให้นักเรียนพูดตามทีละส่วน แล้วจึงเล่นเติมตัวสะกด</li><li>ต่อด้วยอ่านแล้วเลือกภาพ และเรียงคำ</li><li>เมื่อคล่อง ให้ฝึกคู่ที่เสียงใกล้กัน เช่น น กับ ม ในเกมคู่คำสับสน</li></ol></div>
-<div class="panel"><h2>เสียงอ่าน</h2><p>${voice?'พบเสียงภาษาไทยในอุปกรณ์นี้แล้ว':'ยังไม่พบเสียงภาษาไทยในอุปกรณ์นี้ ให้เพิ่มเสียงพูดภาษาไทยในการตั้งค่าของเครื่อง (หัวข้อการแปลงข้อความเป็นเสียงพูด) แล้วเปิดหน้านี้ใหม่'} เกมใช้เสียงสังเคราะห์ของเครื่อง จึงอาจออกเสียงบางพยางค์ไม่ชัด ครูควรออกเสียงเป็นแบบอย่างควบคู่กัน</p>${voice?btn('test','ลองฟัง ปา – กอ – ปาก'):''}</div>
-<p class="note">ภาพประกอบ: Fluent Emoji โดย Microsoft (สัญญาอนุญาต MIT)</p></div>`}};
+<div class="panel"><h2>ตรวจเสียงอ่าน</h2><p>แตะคำเพื่อฟัง เสียงเป็นเสียงสังเคราะห์ บางคำอาจไม่ชัดเท่าคนอ่าน ควรลองฟังก่อนใช้สอน</p><div class="row hearall">${W.map(w=>btn('hear:'+w.w,w.w)).join('')}</div></div>
+<p class="note">ภาพประกอบ: Fluent Emoji โดย Microsoft (สัญญาอนุญาต MIT) · เสียงอ่าน: MakHamTTS จาก PyThaiTTS (สัญญาอนุญาต Apache 2.0)</p></div>`}};
 function draw(top){app.innerHTML=views[V]();if(V==='play'){$('#live').textContent=$('.say')?.textContent||'';if(R.ok||R.mode==='learn')$('[data-a=next],[data-a=step]')?.focus({preventScroll:true})}if(top)scrollTo(0,0)}
 app.addEventListener('click',e=>{
  const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const[a,x]=b.dataset.a.split(':'),s=S(),was=arm;arm='';
@@ -308,11 +319,12 @@ app.addEventListener('click',e=>{
  else if(a==='p')pick(x);
  else if(a==='next'){next();if(V==='play'&&R.mode==='learn')say(cur().b);scrollTo(0,0)}
  else if(a==='step'){R.step++;const w=cur();draw();R.step===1?say(M[w.f][1]):sayBlend(w)}
- else if(a==='say'){const w=cur();R.mode==='learn'?R.step===0?say(w.b):R.step===1?say(M[w.f][1]):sayBlend(w):say(w.w)}
- else if(a==='hint'){R.hint=true;draw()}
+ else if(a==='spell'){help();R.hint=true;draw();const w=cur();R.ok?sayBlend(w):say(w.b,M[w.f][1])}
+ else if(a==='hear')say(x);
+ else if(a==='say'){help();const w=cur();R.mode==='learn'?R.step===0?say(w.b):R.step===1?say(M[w.f][1]):sayBlend(w):say(w.w)}
  else if(a==='m'){s.m=s.m.includes(x)?s.m.length>1?s.m.filter(k=>k!==x):s.m:KEYS.filter(k=>k===x||s.m.includes(k));save();draw();$(`[data-a="m:${x}"]`).focus()}
  else if(a==='g'){s.m=[...x];save();const t=V==='teacher';V='home';draw(t)}
- else if(a==='home'||a==='teacher'){syn?.cancel();V=a;R=null;draw(1)}
+ else if(a==='home'||a==='teacher'){hush();V=a;R=null;draw(1)}
  else if(a==='test')say('ปา','กอ','ปาก');
  else if(a==='clear'||a==='del'){if(was!==a)arm=a;else if(a==='clear')D.pl[D.cur]={};else{delete D.pl[D.cur];D.cur=Object.keys(D.pl)[0]}save();draw();$(`[data-a=${a}]`)?.focus()}
 });
@@ -320,6 +332,6 @@ app.addEventListener('change',e=>{const t=e.target,k=t.id;if(k==='nm')return;if(
 app.addEventListener('input',e=>{if(e.target.id==='nm')draft=e.target.value});
 app.addEventListener('submit',e=>{e.preventDefault();const n=draft.trim();if(!n)return;if(!Object.hasOwn(D.pl,n))Object.defineProperty(D.pl,n,{value:{},enumerable:true,configurable:true,writable:true});D.cur=n;draft='';save();draw()});
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({V,R,draft}));
-const boot=d=>{if(d?.V&&views[d.V]&&(d.R||!/play|done/.test(d.V))){V=d.V;R=d.R;draft=d.draft||''}find();syn?.addEventListener?.('voiceschanged',find);draw()};
+const boot=d=>{if(d?.V&&views[d.V]&&(d.R||!/play|done/.test(d.V))){V=d.V;R=d.R;draft=d.draft||''}draw()};
 hot?.ready?hot.ready(boot):boot(hot?.data);
 }</script></body></html>
