@@ -2,7 +2,7 @@
 <html lang="th"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>คาเฟ่ตัวสะกด</title>
-<meta name="claude:search" content="เกมฝึกอ่านและสะกดคำไทยที่มีตัวสะกด 8 มาตรา ผู้เล่นเป็นพนักงานร้าน เสิร์ฟตัวสะกดให้ลูกค้าที่มาต่อแถว มี 5 เกม ได้แก่ ผสมเสียง เติมตัวสะกด อ่านแล้วเลือกภาพ คู่คำสับสน และเรียงคำ มีปุ่มฟังเสียงอ่านทุกคำ พร้อมหน้าสรุปผลสำหรับครู Thai spelling and phonics game with final consonants, a cute cartoon café street with chibi customers and an elephant mascot.">
+<meta name="claude:search" content="เกมฝึกอ่านและสะกดคำไทยที่มีตัวสะกด 8 มาตรา ผู้เล่นเป็นพนักงานร้าน เสิร์ฟตัวสะกดให้ลูกค้าที่มาต่อแถว มี 5 เกม ได้แก่ ผสมเสียง เติมตัวสะกด อ่านแล้วเลือกภาพ คู่คำสับสน และเรียงคำ ครูอัดเสียงอ่านเองได้เพื่อให้มีปุ่มฟังในเกม พร้อมหน้าสรุปผลสำหรับครู Thai spelling and phonics game with final consonants, a cute cartoon café street with chibi customers and an elephant mascot.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mali:wght@500;700&family=Sarabun:wght@400;600;700&display=swap">
 <style>
 :root{color-scheme:light;--sky:#ffc94d;--ink:#4a2b20;--red:#d6335c;--deep:#8f1c3b;--dark:#54408f;--card:#fffaf0;--blue:#1f5fb4}
@@ -73,6 +73,12 @@ label.ck{display:flex;gap:12px;align-items:flex-start;padding:8px 0;cursor:point
 .spk{width:26px;height:26px;flex:none;color:var(--blue)}.words .spk{width:26px;height:26px}
 .opts button.ear{display:inline-flex;align-items:center;gap:8px;padding:6px 16px}
 .hearall button{font:600 20px/1.5 Sarabun,sans-serif;padding:4px 14px}
+.recbox{text-align:center}.recbox .note{margin:0 auto 6px}.recbox .big{font-size:clamp(72px,20vw,120px);line-height:1.45}.rp{width:84px;height:84px}
+.recbox.on{border-color:var(--red);background:#ffe9ee}.mid{justify-content:center}.mid button{min-height:56px;padding-inline:24px}.mid .ear{display:inline-flex;align-items:center;gap:8px}
+.lv{height:12px;border-radius:9px;background:#0001;overflow:hidden;max-width:320px;margin:4px auto 10px}.lv i{display:block;height:100%;width:0;background:var(--red)}
+.rs{margin:0 auto 14px;min-height:3.3em}.sets button[data-a][aria-pressed=false]{background:var(--card);color:var(--ink);border-color:var(--ink)}
+.file{position:relative;display:grid;place-items:center;min-height:48px;padding:6px 16px;border:2px dashed var(--ink);border-radius:14px;font:700 17px/1.5 Mali,Sarabun,sans-serif;cursor:pointer}.file input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.file:focus-within{outline:4px solid var(--blue);outline-offset:3px}
+.hearall .done{background:#d9f0d3}.hearall .cur{outline:4px solid var(--red)}.words button:disabled{color:inherit;opacity:1}
 </style></head><body>
 <main id="app"></main><div id="live" class="sr" aria-live="polite"></div>
 <script id="ic" type="application/json">/*ICONS*/</script>
@@ -176,8 +182,10 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
 const S=()=>D.set,me=()=>{const p=D.pl[D.cur];p.s??={};p.c??={};return p};
 let V='home',R=null,draft='',arm='';
 // ---------- เสียงอ่าน
-const VO=JSON.parse($('#vo').textContent),au=new Audio(),urls={};let line=[];
-const url=x=>urls[x]??=URL.createObjectURL(new Blob([Uint8Array.from(atob(VO[x]),c=>c.charCodeAt())],{type:'audio/mpeg'}));
+// เสียงคุณครู: BAKED ฝังมากับเกม (voice.json) ส่วนเสียงที่อัดในหน้าเกมมาจากฐานข้อมูลและใช้แทนกันได้ทันที
+const BAKED=JSON.parse($('#vo').textContent),VO={...BAKED},au=new Audio(),urls={};let line=[];
+const has=x=>!!VO[x],setVoice=(x,v)=>{if(VO[x]===v)return;if(urls[x]){URL.revokeObjectURL(urls[x]);delete urls[x]}if(v)VO[x]=v;else delete VO[x]};
+const url=x=>urls[x]??=URL.createObjectURL(new Blob([Uint8Array.from(atob(VO[x]),c=>c.charCodeAt())],{type:VO[x].startsWith('UklG')?'audio/wav':'audio/mpeg'}));
 // ใช้ตัวเล่นเสียงตัวเดียวต่อคิว เพื่อให้เล่นต่อเนื่องได้บนมือถือ
 const nextSound=()=>{const x=line.shift();if(!x)return;au.src=url(x);au.playbackRate=au.defaultPlaybackRate=S().sp;au.play().catch(()=>{})};
 au.addEventListener('ended',nextSound);
@@ -283,10 +291,10 @@ home(){return`<section class="scene home">${HOMEART}<div class="w"><div class="r
 <h2>เลือกเกม</h2><div class="modes">${Object.entries(MODES).map(([k,m])=>btn('go:'+k,`${pic(m[2])}<span>${m[0]}<small>${m[1]}</small></span>`)).join('')}</div>
 </div></section>`},
 play(){const w=cur(),m=R.mode;let top='',bot='',sh=R.err?'shake':'';
- const im=pic(w.img,'pic','ภาพของคำที่ต้องตอบ'),listen=btn('say',SPK+'ฟังคำนี้','ear'),slow=btn('spell',SPK+'ฟังทีละส่วน','ear'),fresh=!R.ok&&!R.no.length&&!R.b&&!R.hint&&!R.step&&!R.err;
+ const im=pic(w.img,'pic','ภาพของคำที่ต้องตอบ'),listen=has(w.w)?btn('say',SPK+'ฟังคำนี้','ear'):'',slow=has(w.b)&&has(M[w.f][1])?btn('spell',SPK+'ฟังทีละส่วน','ear'):R.ok||R.hint?'':btn('spell','ดูทีละส่วน'),fresh=!R.ok&&!R.no.length&&!R.b&&!R.hint&&!R.step&&!R.err;
  const whole=`<span class="big">${w.h}<span class="f">${w.f}</span></span>`,talk=x=>`<div class="talk">${queue(R.i,R.ok||R.step===2,fresh?'come':'')}<div class="bub">${x}</div></div>`;
  if(m==='learn'){top=talk(im+(R.step===2?whole:''))+(tray(w.b,R.step?w.f:null,R.step===1?'in':''));
-  bot=`<p class="say">${['อ่านเค้กก่อน: <b>'+w.b+'</b>','เติมแก้วตัวสะกด <b>'+w.f+'</b> ('+M[w.f][0]+')<br>'+M[w.f][3],'<b>'+blend(w)+'</b>'+(w.ch?'<br>คำนี้สระเปลี่ยนรูปเมื่อมีตัวสะกด':'')][R.step]}</p><div class="opts">${btn('say',SPK+'ฟังอีกครั้ง','ear')}${R.step<2?btn('step',R.step?'อ่านเป็นคำ':'เติมตัวสะกด','go'):btn('next','คำต่อไป','go')}</div>`}
+  bot=`<p class="say">${['อ่านเค้กก่อน: <b>'+w.b+'</b>','เติมแก้วตัวสะกด <b>'+w.f+'</b> ('+M[w.f][0]+')<br>'+M[w.f][3],'<b>'+blend(w)+'</b>'+(w.ch?'<br>คำนี้สระเปลี่ยนรูปเมื่อมีตัวสะกด':'')][R.step]}</p><div class="opts">${[[w.b],[M[w.f][1]],[w.w]][R.step].every(has)?btn('say',SPK+'ฟังอีกครั้ง','ear'):''}${R.step<2?btn('step',R.step?'อ่านเป็นคำ':'เติมตัวสะกด','go'):btn('next','คำต่อไป','go')}</div>`}
  else{
   if(m==='fill')top=talk(im+(R.ok?whole:''))+tray(w.b,R.ok?w.f:'',R.ok?'in':sh);
   if(m==='read')top=talk(`<span class="big ${sh}">${hl(w.w)}</span>`)+'<p class="q">ลูกค้าสั่งคำนี้ เลือกภาพให้ตรง</p>';
@@ -294,24 +302,93 @@ play(){const w=cur(),m=R.mode;let top='',bot='',sh=R.err?'shake':'';
   if(m==='spell')top=talk(im+(R.b?`<span class="big">${R.b}</span>`:''))+`<div class="slots ${sh}">${[...w.w].map((c,i,a)=>`<span class="${i===a.length-1?'t':''}">${i<R.b.length?dot(c):''}</span>`).join('')}</div>`;
   const cl=(x,a)=>(R.ok&&x===a?'yes ':'')+(R.no.includes(x)?'no ':''),ds=x=>R.ok||R.no.includes(x)?'disabled':'';
   const o=R.o.map((x,j)=>m==='fill'?btn('p:'+x,x,cl(x,w.f),ds(x)):m==='pair'?btn('p:'+x,hl(x),cl(x,w.w),ds(x)):m==='read'?btn('p:'+x,pic(W[x].img),'p '+cl(x,w.i),`${ds(x)} aria-label="ภาพที่ ${j+1}"`):btn('p:'+j,dot(x),R.used.includes(j)?'no':'',R.ok||R.used.includes(j)?'disabled':'')).join('');
-  const h={fill:'ดูภาพ พูดคำออกมา แล้วสังเกตปากตอนจบคำ',read:'ลองอ่านเองก่อน ถ้าอ่านไม่ได้ กดฟังทีละส่วนหรือฟังทั้งคำ',pair:'พูดชื่อภาพช้า ๆ แล้วดูตัวท้ายของแต่ละคำ',spell:'แตะตัวอักษรตามลำดับที่เขียน ช่องสีน้ำเงินคือตัวสะกด'}[m];
+  const h={fill:'ดูภาพ พูดคำออกมา แล้วสังเกตปากตอนจบคำ',read:'ลองอ่านเองก่อน ถ้าอ่านไม่ได้ ใช้ปุ่มช่วยด้านล่าง',pair:'พูดชื่อภาพช้า ๆ แล้วดูตัวท้ายของแต่ละคำ',spell:'แตะตัวอักษรตามลำดับที่เขียน ช่องสีน้ำเงินคือตัวสะกด'}[m];
   bot=`<div class="opts">${o}</div><p class="say">${R.msg||(R.hint?`แจกลูกคำ: <b>${w.b} – ${M[w.f][1]}</b>`:h)}</p><div class="opts row">${m==='read'||R.ok?slow+listen:listen}${R.ok?btn('next',R.i+1<R.q.length?'ข้อต่อไป':'ดูผล','go'):''}</div>`}
  return`<section class="scene stage">${PLAYART}<div class="w row" style="flex-wrap:nowrap">${btn('home','ออก')}<div class="bar" role="img" aria-label="ข้อ ${R.i+1} จาก ${R.q.length}"><i style="width:${R.i/R.q.length*100}%"></i></div><span class="lbl">${R.i+1}/${R.q.length}</span></div>${top}</section><section class="ground"><div class="w">${bot}</div></section>`},
 done(){const ids=Object.keys(R.res),good=ids.filter(i=>R.res[i]).length,L=R.mode==='learn',list=L?[...new Set(R.q)]:ids;
- return`<section class="scene stage">${PLAYART}<div class="w" style="text-align:center"><h1>เสิร์ฟครบแล้ว</h1><p style="font-size:20px;margin:0 auto">${L?`ฝึกผสมเสียงครบ ${list.length} คำ`:`ตอบถูกตั้งแต่ครั้งแรก <b>${good} จาก ${ids.length} คำ</b>`}</p></div><svg style="display:block;width:min(100%,620px);margin:auto" viewBox="0 0 480 190" aria-hidden="true">${[0,1,2,3,4].map(i=>chibi(i,60+i*90,182,1.1,1)).join('')}</svg></section><section class="ground"><div class="w"><h2>อ่านคำทั้งหมดอีกครั้ง</h2><p>แตะที่คำเพื่อฟังเสียง</p><ul class="words">${list.map(i=>{const w=W[i];return`<li>${btn('hear:'+w.w,`${pic(w.img)}<span>${w.w}</span>${SPK}${!L&&!R.res[i]?'<small>ฝึกเพิ่ม</small>':''}`)}</li>`}).join('')}</ul><div class="row">${btn('go:'+R.mode,'เล่นอีกรอบ','go')}${btn('home','เลือกเกมอื่น')}</div></div></section>`},
+ return`<section class="scene stage">${PLAYART}<div class="w" style="text-align:center"><h1>เสิร์ฟครบแล้ว</h1><p style="font-size:20px;margin:0 auto">${L?`ฝึกผสมเสียงครบ ${list.length} คำ`:`ตอบถูกตั้งแต่ครั้งแรก <b>${good} จาก ${ids.length} คำ</b>`}</p></div><svg style="display:block;width:min(100%,620px);margin:auto" viewBox="0 0 480 190" aria-hidden="true">${[0,1,2,3,4].map(i=>chibi(i,60+i*90,182,1.1,1)).join('')}</svg></section><section class="ground"><div class="w"><h2>อ่านคำทั้งหมดอีกครั้ง</h2>${list.some(i=>has(W[i].w))?'<p>แตะที่คำเพื่อฟังเสียง</p>':''}<ul class="words">${list.map(i=>{const w=W[i];return`<li>${btn('hear:'+w.w,`${pic(w.img)}<span>${w.w}</span>${has(w.w)?SPK:''}${!L&&!R.res[i]?'<small>ฝึกเพิ่ม</small>':''}`,'',has(w.w)?'':'disabled')}</li>`}).join('')}</ul><div class="row">${btn('go:'+R.mode,'เล่นอีกรอบ','go')}${btn('home','เลือกเกมอื่น')}</div></div></section>`},
 teacher(){const p=me(),c=Object.entries(p.c).sort((a,b)=>b[1]-a[1]).slice(0,5),s=S(),ck=(k,t,d)=>`<label class="ck" for="${k}"><input type="checkbox" id="${k}" ${s[k]?'checked':''}><span><b>${t}</b><br>${d}</span></label>`,sel=(k,a)=>`<select id="${k}">${a.map(([v,t])=>`<option value="${v}" ${s[k]==v?'selected':''}>${t}</option>`).join('')}</select>`;
  return`<div class="w" style="padding-block:18px 40px"><div class="row sp"><h1>สำหรับครู</h1>${btn('home','กลับหน้าเกม')}</div>
 <div class="panel"><h2>ผลการฝึก</h2><div class="row"><label class="lbl" for="who">นักเรียน</label><select id="who">${who()}</select></div>
 <p style="margin-top:12px">นับเฉพาะคำตอบครั้งแรกของแต่ละคำ ไม่รวมเกมผสมเสียง</p>${KEYS.map(k=>{const x=p.s[k];return`<div class="st"><span><b>${k}</b> ${M[k][0]}</span><span class="bar"><i style="width:${x?x[0]/x[1]*100:0}%"></i></span><span>${x?`ถูก ${x[0]}/${x[1]}`:'ยังไม่ได้เล่น'}</span></div>`}).join('')}
 <h3 style="margin-top:16px">ตัวสะกดที่สับสนบ่อย</h3>${c.length?c.map(([k,n])=>`<div class="row" style="margin-bottom:8px"><span>คำที่ลงท้าย <b>${k[0]}</b> ตอบเป็น <b>${k[1]}</b> ${n} ครั้ง</span>${btn('g:'+k,`ฝึกเฉพาะ ${k[0]} กับ ${k[1]}`)}</div>`).join(''):'<p>ยังไม่มีข้อมูล เมื่อเล่นแล้วตอบผิด คู่ที่สับสนจะขึ้นตรงนี้</p>'}
-<h3 style="margin-top:16px">คำที่กดฟังก่อนตอบ</h3><p>${Object.entries(p.l||{}).sort((a,b)=>b[1]-a[1]).slice(0,12).map(([w,n])=>`${w} (${n})`).join(', ')||'ยังไม่มี จะนับในเกมอ่านแล้วเลือกภาพ เพื่อดูว่าคำไหนนักเรียนยังอ่านเองไม่ได้'}</p>
+<h3 style="margin-top:16px">คำที่กดตัวช่วยก่อนตอบ</h3><p>${Object.entries(p.l||{}).sort((a,b)=>b[1]-a[1]).slice(0,12).map(([w,n])=>`${w} (${n})`).join(', ')||'ยังไม่มี จะนับในเกมอ่านแล้วเลือกภาพ เพื่อดูว่าคำไหนนักเรียนยังอ่านเองไม่ได้'}</p>
 <div class="row" style="margin-top:16px">${btn('clear',arm==='clear'?'แตะอีกครั้งเพื่อล้างผล':'ล้างผลของคนนี้')}${Object.keys(D.pl).length>1?btn('del',arm==='del'?'แตะอีกครั้งเพื่อลบ':'ลบชื่อนี้'):''}</div></div>
 <div class="panel"><h2>เพิ่มนักเรียน</h2><form class="row" id="add"><label class="sr" for="nm">ชื่อนักเรียน</label><input id="nm" maxlength="24" placeholder="ชื่อเล่นหรือเลขที่" value="${esc(draft)}" autocomplete="off"><button class="go">เพิ่ม</button></form><p class="note" style="margin:10px 0 0">ชื่อและผลเก็บอยู่ในเบราว์เซอร์ของเครื่องนี้เท่านั้น ไม่ตามไปเครื่องอื่น และจะหายไปถ้าล้างข้อมูลเบราว์เซอร์</p></div>
 <div class="panel"><h2>ปรับความยาก</h2><div class="row"><label for="n">จำนวนคำต่อรอบ</label>${sel('n',[4,6,8,10].map(x=>[x,x+' คำ']))}<label for="o">ตัวเลือกต่อข้อ</label>${sel('o',[[2,'2 ตัวเลือก'],[3,'3 ตัวเลือก']])}<label for="sp">ความเร็วเสียง</label>${sel('sp',[[.7,'ช้ามาก'],[.85,'ช้า'],[1,'ปกติ']])}</div>
 ${ck('ch','รวมคำที่สระเปลี่ยนรูป','เช่น มด (โมะ + ด) ฟัน (ฟะ + น) เป็ด (เปะ + ด) ควรเปิดเมื่ออ่านคำสระคงรูปได้คล่องแล้ว')}${ck('tone','รวมคำที่มีวรรณยุกต์','ได้แก่ ข้าว ข่าว ว่าว และ ยิ้ม')}${ck('col','เน้นสีตัวสะกด','ให้ตัวสะกดในคำเป็นสีน้ำเงิน ปิดเมื่อพร้อมอ่านแบบไม่มีตัวช่วย')}</div>
 <div class="panel"><h2>ลำดับการฝึกที่แนะนำ</h2><ol><li>เริ่มที่ 2 ตัวสะกดที่เสียงต่างกันชัด เช่น ม กับ ก</li><li>เล่นผสมเสียงก่อน ให้นักเรียนพูดตามทีละส่วน แล้วจึงเล่นเติมตัวสะกด</li><li>ต่อด้วยอ่านแล้วเลือกภาพ และเรียงคำ</li><li>เมื่อคล่อง ให้ฝึกคู่ที่เสียงใกล้กัน เช่น น กับ ม ในเกมคู่คำสับสน</li></ol></div>
-<div class="panel"><h2>ตรวจเสียงอ่าน</h2><p>แตะคำเพื่อฟัง เสียงเป็นเสียงสังเคราะห์ บางคำอาจไม่ชัดเท่าคนอ่าน ควรลองฟังก่อนใช้สอน</p><div class="row hearall">${W.map(w=>btn('hear:'+w.w,w.w)).join('')}</div></div>
-<p class="note">ภาพประกอบ: Fluent Emoji โดย Microsoft (สัญญาอนุญาต MIT) · เสียงอ่าน: MakHamTTS จาก PyThaiTTS (สัญญาอนุญาต Apache 2.0)</p></div>`}};
+<div class="panel"><h2>เสียงของคุณครู</h2><p>อัดแล้ว <b>${SETS[0][2].filter(has).length} จาก ${SETS[0][2].length} คำ</b> คำที่อัดแล้วจะมีปุ่มฟังในเกม</p>${btn('rec','อัดเสียงคำอ่าน','go')}</div>
+<p class="note">ภาพประกอบ: Fluent Emoji โดย Microsoft (สัญญาอนุญาต MIT)</p></div>`}};
+// ---------- อัดเสียง
+const uniq=a=>[...new Set(a)];
+const SETS=[['คำในเกม','เสียงของปุ่ม ฟังคำนี้ อัดชุดนี้ก่อน',KEYS.flatMap(k=>W.filter(w=>w.f===k).map(w=>w.w))],
+ ['ชื่อตัวสะกด','ใช้กับปุ่ม ฟังทีละส่วน เช่น นอ',KEYS.map(k=>M[k][1])],
+ ['ส่วนหน้าคำ','ใช้กับปุ่ม ฟังทีละส่วน เช่น จา ในคำว่า จาน',uniq(W.map(w=>w.b))],
+ ['คำเปรียบเทียบ','ไม่อัดก็ได้ ใช้อ่านคำที่เลือกผิดในเกมคู่คำสับสน',uniq(W.flatMap(w=>w.d)).filter(x=>!W.some(w=>w.w===x))]];
+let Q={s:0,i:0,st:'idle',b:'',msg:''},DB=null,dbState='wait',stream=null,mr=null,actx=null,timer=0;
+const qw=()=>SETS[Q.s][2][Q.i],docId=x=>[...x].map(c=>c.charCodeAt(0).toString(16)).join('-');
+const micOff=()=>{clearTimeout(timer);if(mr?.state==='recording'){mr.onstop=null;mr.stop()}mr=null;stream?.getTracks().forEach(t=>t.stop());stream=null};
+const go=i=>{Q.i=(i+SETS[Q.s][2].length)%SETS[Q.s][2].length;Q.st='idle';Q.b='';Q.msg=''};
+views.rec=()=>{const x=qw(),L=SETS[Q.s][2],w=W.find(w=>w.w===x),n=L.filter(has).length,on=Q.st==='rec',nw=Q.st==='new',busy=Q.st==='busy',d=busy?'disabled':'';
+ return`<div class="w" style="padding-block:18px 40px"><div class="row sp"><h1>อัดเสียง</h1>${btn('teacher','กลับ')}</div>
+${dbState==='ok'?'':`<div class="panel"><b>${dbState==='wait'?'กำลังเชื่อมต่อที่เก็บเสียง':'ที่นี่ยังบันทึกเสียงไม่ได้ ให้เปิดเกมจากลิงก์ claude.ai โดยลงชื่อเข้าใช้บัญชีเจ้าของเกม'}</b></div>`}
+<div class="row chips sets" style="margin-top:16px">${SETS.map((s,i)=>btn('set:'+i,`${s[0]} ${s[2].filter(has).length}/${s[2].length}`,'',`aria-pressed="${i===Q.s}" ${on?'disabled':d}`)).join('')}</div>
+<div class="panel recbox ${on?'on':''}"><p class="note">${SETS[Q.s][1]}</p>${w?pic(w.img,'rp'):''}<div class="big">${x}</div>
+<div class="lv" aria-hidden="true"><i id="lv"></i></div>
+<p class="rs" role="status">${on?'กำลังอัด พูดได้เลย แล้วกดหยุด':busy?'กำลังบันทึก':Q.msg||(has(x)?'คำนี้มีเสียงแล้ว อัดใหม่เพื่อเปลี่ยนได้':'กดเริ่มอัด รอครู่หนึ่ง แล้วอ่านคำนี้ 1 ครั้ง')}</p>
+<div class="row mid">${on?btn('recstop','หยุด','go'):nw?btn('recplay',SPK+'ฟัง','ear')+btn('recstart','อัดใหม่','',d)+btn('recsave','ใช้เสียงนี้','go',d):btn('recstart',has(x)?'อัดใหม่':'เริ่มอัด','go',d)+(has(x)?btn('hear:'+x,SPK+'ฟังเสียงที่ใช้อยู่','ear')+(VO[x]!==BAKED[x]?btn('recdel',arm==='recdel'?'แตะอีกครั้งเพื่อลบ':'ลบเสียงนี้','',d):''):'')}</div>
+${on?'':`<div class="row sp" style="margin-top:18px">${btn('recgo:-1','คำก่อนหน้า','',d)}<label class="file" for="af">เลือกไฟล์เสียง<input type="file" id="af" accept="audio/*" ${d}></label>${btn('recgo:1','คำถัดไป','',d)}</div>`}</div>
+<h2>${SETS[Q.s][0]} อัดแล้ว ${n} จาก ${L.length}</h2><div class="row hearall">${L.map((y,i)=>btn('recto:'+i,y+(has(y)?' ✓':''),(has(y)?'done ':'')+(i===Q.i?'cur':''),on?'disabled':d)).join('')}</div>
+<p style="margin-top:18px">อัดในห้องเงียบ ถือเครื่องห่างปากประมาณหนึ่งคืบ และออกเสียงตัวสะกดให้จบคำพอดี ไม่ต้องลากเสียงท้าย</p></div>`};
+// ตัดความเงียบหัวท้าย ปรับความดัง แล้วเก็บเป็น WAV เพื่อให้เล่นได้ทุกเครื่อง
+function clean(a,sr){
+ const h=sr/100|0,e=[];for(let i=0;i+h<=a.length;i+=h){let s=0;for(let j=i;j<i+h;j++)s+=a[j]*a[j];e.push(Math.sqrt(s/h))}
+ const top=Math.max(...e,0);if(top<.004)return null;
+ const quiet=[...e].sort((x,y)=>x-y)[e.length*.15|0],th=Math.min(top*.25,Math.max(top*.02,quiet*2.2));
+ // เริ่มจากช่วงที่ดังที่สุดแล้วขยายออก หยุดเมื่อเงียบนานเกิน 0.25 วินาที
+ let p=e.indexOf(top),l=p,q=p;for(let i=p,g=0;i>=0&&g<25;i--)e[i]>th?(l=i,g=0):g++;for(let i=p,g=0;i<e.length&&g<25;i++)e[i]>th?(q=i,g=0):g++;
+ const o=a.slice(Math.max(0,l-10)*h,Math.min(e.length,Math.min(q+15,l+250))*h);let m=0;for(const v of o)m=Math.max(m,Math.abs(v));
+ const f=Math.min(o.length/4,sr*.015|0);for(let i=0;i<o.length;i++)o[i]*=.88/m*Math.min(1,i/f,(o.length-1-i)/f);return o}
+function wav(a,sr){const b=new DataView(new ArrayBuffer(44+a.length*2)),s=(o,x)=>[...x].forEach((c,i)=>b.setUint8(o+i,c.charCodeAt()));
+ s(0,'RIFF');b.setUint32(4,36+a.length*2,true);s(8,'WAVEfmt ');b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,1,true);b.setUint32(24,sr,true);b.setUint32(28,sr*2,true);b.setUint16(32,2,true);b.setUint16(34,16,true);s(36,'data');b.setUint32(40,a.length*2,true);
+ a.forEach((v,i)=>b.setInt16(44+i*2,Math.max(-1,Math.min(1,v))*32767,true));let o='';const u=new Uint8Array(b.buffer);for(let i=0;i<u.length;i+=8192)o+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(o)}
+async function take(blob,mic){
+ const word=qw();Q.st='busy';draw();
+ try{const SR=22050,buf=await new OfflineAudioContext(1,1,SR).decodeAudioData(await blob.arrayBuffer());let a=buf.getChannelData(0);
+  if(mic)a=a.slice(SR*.12|0,Math.max(SR*.3|0,a.length-SR*.06|0)); // ตัดเสียงแตะปุ่มหัวท้าย
+  const c=clean(a,SR);if(qw()!==word||V!=='rec')return;
+  if(!c||c.length<SR*.12){Q.st='idle';Q.msg='ไม่ได้ยินเสียงพูด ลองพูดใกล้เครื่องอีกนิด แล้วอัดใหม่'}
+  else{Q.b=wav(c,SR);Q.st='new';Q.msg='ฟังทวนก่อน ถ้าชัดแล้วกดใช้เสียงนี้'}
+ }catch(e){Q.st='idle';Q.msg='เปิดเสียงนี้ไม่ได้ ลองอัดใหม่ หรือเลือกไฟล์แบบ MP3, M4A หรือ WAV'}
+ draw();if(Q.st==='new')playNew()}
+const playNew=()=>{hush();au.src='data:audio/wav;base64,'+Q.b;au.playbackRate=au.defaultPlaybackRate=1;au.play().catch(()=>{})};
+async function recStart(){
+ hush();Q.msg='';const word=qw();
+ try{sessionStorage.setItem('rec',Q.s+','+Q.i)}catch(e){}
+ try{stream??=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}})}
+ catch(e){stream=null;Q.st='idle';Q.msg=e?.name==='NotFoundError'?'ไม่พบไมโครโฟนในเครื่องนี้':'ใช้ไมโครโฟนไม่ได้ ถ้าเพิ่งกดอนุญาต ให้กดเริ่มอัดอีกครั้ง ถ้าเปิดอยู่ในแอป Claude ให้เปิดลิงก์เกมใน Chrome หรือ Safari แทน หรืออัดด้วยแอปอัดเสียงแล้วกดเลือกไฟล์เสียง';draw();return}
+ if(V!=='rec'||qw()!==word){micOff();return}
+ const parts=[],type=['audio/webm;codecs=opus','audio/mp4'].find(t=>window.MediaRecorder?.isTypeSupported?.(t));
+ try{mr=new MediaRecorder(stream,type?{mimeType:type,audioBitsPerSecond:128000}:{});mr.ondataavailable=e=>e.data.size&&parts.push(e.data);mr.onstop=()=>{clearTimeout(timer);const k=mr?.mimeType;mr=null;take(new Blob(parts,{type:k||type||''}),true)};mr.start()}
+ catch(e){micOff();Q.st='idle';Q.msg='เบราว์เซอร์นี้อัดเสียงไม่ได้ ให้กดเลือกไฟล์เสียงแทน';draw();return}
+ Q.st='rec';draw();$('[data-a=recstop]')?.focus();timer=setTimeout(recStop,5000);meter()}
+const recStop=()=>{if(mr?.state==='recording')mr.stop()};
+function meter(){try{actx??=new AudioContext();actx.resume();const s=actx.createMediaStreamSource(stream),n=actx.createAnalyser(),d=new Uint8Array(n.fftSize=512);s.connect(n);const f=()=>{if(Q.st!=='rec'){s.disconnect();return}n.getByteTimeDomainData(d);let m=0;for(const v of d)m=Math.max(m,Math.abs(v-128));const l=$('#lv');if(l)l.style.width=Math.min(100,m*1.4)+'%';requestAnimationFrame(f)};f()}catch(e){}}
+const saveErr=e=>({quota_exceeded:'ที่เก็บเสียงเต็มแล้ว',invalid_argument:'บัญชีนี้ไม่มีสิทธิ์บันทึกเสียง ต้องเป็นเจ้าของเกม'}[e?.code]||'บันทึกไม่สำเร็จ ลองกดอีกครั้ง');
+async function recSave(){
+ const x=qw(),b=Q.b;if(!DB){Q.msg='ยังบันทึกไม่ได้ ที่เก็บเสียงยังไม่พร้อม';draw();return}
+ hush();Q.st='busy';draw();
+ try{await DB.doc('voices/'+docId(x)).set({w:x,a:b});setVoice(x,b);const L=SETS[Q.s][2];let j=1;while(j<L.length&&has(L[(Q.i+j)%L.length]))j++;
+  if(j<L.length){go(Q.i+j);Q.msg=`บันทึกคำว่า ${x} แล้ว คำต่อไป`}else{Q.st='idle';Q.b='';Q.msg='ครบชุดนี้แล้ว'}}
+ catch(e){Q.st='new';Q.msg=saveErr(e)}draw()}
+async function recDel(){const x=qw();if(!DB)return;Q.st='busy';draw();try{await DB.doc('voices/'+docId(x)).delete();setVoice(x,BAKED[x]);Q.msg='ลบเสียงแล้ว'}catch(e){Q.msg=saveErr(e)}Q.st='idle';draw()}
+async function connect(){
+ try{DB=window.claude?.use?await window.claude.use('db'):null}catch(e){DB=null}
+ dbState=DB?'ok':'none';if(V==='rec'&&Q.st!=='rec')draw();
+ DB?.collection('voices').limit(1000).onSnapshot(s=>{for(const c of s.docChanges()){const d=c.doc.data();if(typeof d?.w!=='string'||typeof d.a!=='string'||!/^[A-Za-z0-9+/=]+$/.test(d.a))continue;setVoice(d.w,c.type==='removed'?BAKED[d.w]:d.a)}
+  if(V==='rec'&&Q.st==='idle'||V==='teacher'&&!draft)draw()},()=>{DB=null;dbState='none';if(V==='rec'&&Q.st!=='rec')draw()})}
+addEventListener('pagehide',micOff);
 function draw(top){app.innerHTML=views[V]();if(V==='play'){$('#live').textContent=$('.say')?.textContent||'';if(R.ok||R.mode==='learn')$('[data-a=next],[data-a=step]')?.focus({preventScroll:true})}if(top)scrollTo(0,0)}
 app.addEventListener('click',e=>{
  const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const[a,x]=b.dataset.a.split(':'),s=S(),was=arm;arm='';
@@ -324,14 +401,25 @@ app.addEventListener('click',e=>{
  else if(a==='say'){help();const w=cur();R.mode==='learn'?R.step===0?say(w.b):R.step===1?say(M[w.f][1]):sayBlend(w):say(w.w)}
  else if(a==='m'){s.m=s.m.includes(x)?s.m.length>1?s.m.filter(k=>k!==x):s.m:KEYS.filter(k=>k===x||s.m.includes(k));save();draw();$(`[data-a="m:${x}"]`).focus()}
  else if(a==='g'){s.m=[...x];save();const t=V==='teacher';V='home';draw(t)}
- else if(a==='home'||a==='teacher'){hush();V=a;R=null;draw(1)}
- else if(a==='test')say('ปา','กอ','ปาก');
+ else if(a==='home'||a==='teacher'){hush();micOff();V=a;R=null;draw(1)}
+ else if(a==='rec'){V='rec';const L=SETS[Q.s][2],j=L.findIndex(y=>!has(y));go(j<0?0:j);draw(1)}
+ else if(a==='set'){Q.s=+x;const j=SETS[Q.s][2].findIndex(y=>!has(y));go(j<0?0:j);draw()}
+ else if(a==='recgo'){hush();go(Q.i+ +x);draw()}
+ else if(a==='recto'){hush();go(+x);draw(1)}
+ else if(a==='recstart')recStart();
+ else if(a==='recstop')recStop();
+ else if(a==='recplay')playNew();
+ else if(a==='recsave')recSave();
+ else if(a==='recdel'){if(was===a)recDel();else{arm=a;draw()}}
  else if(a==='clear'||a==='del'){if(was!==a)arm=a;else if(a==='clear')D.pl[D.cur]={};else{delete D.pl[D.cur];D.cur=Object.keys(D.pl)[0]}save();draw();$(`[data-a=${a}]`)?.focus()}
 });
-app.addEventListener('change',e=>{const t=e.target,k=t.id;if(k==='nm')return;if(k==='who'){D.cur=t.value;arm='';save();draw();$('#who').focus();return}S()[k]=t.type==='checkbox'?t.checked:+t.value;save()});
+app.addEventListener('change',e=>{const t=e.target,k=t.id;if(k==='nm')return;if(k==='af'){if(t.files[0])take(t.files[0]);return}if(k==='who'){D.cur=t.value;arm='';save();draw();$('#who').focus();return}S()[k]=t.type==='checkbox'?t.checked:+t.value;save()});
 app.addEventListener('input',e=>{if(e.target.id==='nm')draft=e.target.value});
 app.addEventListener('submit',e=>{e.preventDefault();const n=draft.trim();if(!n)return;if(!Object.hasOwn(D.pl,n))Object.defineProperty(D.pl,n,{value:{},enumerable:true,configurable:true,writable:true});D.cur=n;draft='';save();draw()});
-const hot=window.claude?.hot;hot?.snapshot?.(()=>({V,R,draft}));
-const boot=d=>{if(d?.V&&views[d.V]&&(d.R||!/play|done/.test(d.V))){V=d.V;R=d.R;draft=d.draft||''}draw()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({V,R,draft,q:[Q.s,Q.i]}));
+const boot=d=>{if(d?.V&&views[d.V]&&(d.R||!/play|done/.test(d.V))){V=d.V;R=d.R;draft=d.draft||'';if(d.q&&SETS[d.q[0]]){Q.s=d.q[0];Q.i=Math.min(d.q[1],SETS[Q.s][2].length-1)}}
+ // หน้าโหลดใหม่หลังกดอนุญาตไมโครโฟน: กลับมาที่คำเดิม
+ try{const s=sessionStorage.getItem('rec');sessionStorage.removeItem('rec');if(s&&V==='home'){const[a,b]=s.split(',').map(Number);if(SETS[a]?.[2][b]){V='rec';Q.s=a;Q.i=b;Q.msg='ถ้าอนุญาตไมโครโฟนแล้ว กดเริ่มอัดได้เลย'}}}catch(e){}
+ draw();connect()};
 hot?.ready?hot.ready(boot):boot(hot?.data);
 }</script></body></html>

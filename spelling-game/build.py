@@ -1,4 +1,4 @@
-# ใส่ภาพจาก icons.json (Fluent Emoji โดย Microsoft, MIT) และเสียงจาก voice.json (make_voice.py) ลงใน template.html -> index.html
+# ใส่ภาพจาก icons.json (Fluent Emoji โดย Microsoft, MIT) และเสียงจาก voice.json (เสียงที่ครูอัด: คำ -> mp3/wav แบบ base64) ลงใน template.html -> index.html
 import json, re
 from pathlib import Path
 

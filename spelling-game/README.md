@@ -4,9 +4,9 @@
 
 - `template.html` ตัวเกม รายการคำ และภาพวาดฉาก
 - `icons.json` ภาพประกอบคำ (Fluent Emoji โดย Microsoft, MIT)
-- `voice.json` เสียงอ่านทุกคำ สร้างด้วย `make_voice.py voice_picks.json` (MakHamTTS จาก PyThaiTTS, Apache-2.0)
+- `voice.json` เสียงอ่านที่ครูอัดและฝังมากับเกม (คำ -> เสียงแบบ base64) เสียงที่อัดในหน้าเกมจะอยู่ในฐานข้อมูลของหน้าเกม
 - `build.py` รวมไฟล์ข้างบนเป็น `index.html`
 
 สร้างเกม: `python3 build.py` แล้วเปิด `index.html` ในเบราว์เซอร์
 
-ถ้าเพิ่มหรือแก้คำ ต้องสร้าง `voice.json` ใหม่ก่อน `build.py`
+การอัดเสียงใช้ได้เมื่อเปิดเกมจาก claude.ai ในเบราว์เซอร์ (สำหรับครู > อัดเสียงคำอ่าน)
