@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8">
+<title>ตลาดนัดนักคิดเลข</title>
+<meta name="description" content="เกมขายของฝึกบวก ลบ คูณ หาร สำหรับนักเรียนประถม ผู้เล่นดูแลร้านคาเฟ่การ์ตูนสีพาสเทล คิดเงินและทอนเงินให้ลูกค้าตัวการ์ตูนหัวโต เลือกระดับและจำนวนลูกค้าได้ มีคำใบ้ สรุปผล และของแต่งร้าน A Thai math shop game for kids: a cute chibi cafe with thick outlines, arithmetic practice, money and change.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@600;700&family=Noto+Sans+Thai+Looped:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#b99be0,#2a1b45);--ink:light-dark(#43283a,#fff1f8);--card:light-dark(#fff9f0,#43305f);--key:light-dark(#ffe9a8,#614a86);--edge:light-dark(#43283a,#150b26);--red:light-dark(#d93a66,#d93a66);--teal:light-dark(#2a6fc0,#2f78cc);--soft:light-dark(#6e4d62,#dcc9ec);
+--floor:light-dark(#d3bdee,#594583);--floor2:light-dark(#dfcdf5,#665093);--wall:light-dark(#8f7be0,#3b2d6e);--wall2:light-dark(#7d69d2,#32265f);--sky:light-dark(#aee6ff,#2a2f6e);--sun:light-dark(#ffe27a,#fff3c4);--hill:light-dark(#8fd49a,#3f6a78)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Noto Sans Thai Looped","Leelawadee UI",Thonburi,sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:Mali,"Noto Sans Thai Looped",sans-serif;font-weight:700}
+main{max-width:1240px;margin:auto;padding:16px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+header{display:flex;align-items:center;gap:12px;justify-content:space-between}
+h1{font-size:clamp(25px,4.4vw,42px);line-height:1.25;margin:0}h2{font-size:25px;line-height:1.35;margin:0}
+p{margin:0}
+#scene{display:block;width:100%;border-radius:24px;border:4px solid var(--edge);background:var(--floor)}
+#panel{background:var(--card);border-radius:24px;border:4px solid var(--edge);padding:16px;display:grid;gap:14px;align-content:start}
+button{font:inherit;color:inherit;background:var(--key);border:3px solid var(--edge);border-radius:16px;min-height:48px;padding:7px 14px;cursor:pointer;box-shadow:0 3px 0 var(--edge)}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--edge)}
+button:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+button:disabled{opacity:.5;cursor:default}
+button[aria-pressed=true]{background:var(--teal);color:#fff;font-weight:700}
+.go{background:var(--red);color:#fff;font-weight:700;font-size:20px;min-height:56px;width:100%;box-shadow:0 4px 0 var(--edge)}
+fieldset{border:0;margin:0;padding:0}legend{padding:0 0 7px;font-weight:700}
+.row{display:grid;gap:9px;grid-template-columns:repeat(var(--n,3),minmax(0,1fr))}
+.row button{padding-inline:6px}.row small{display:block;font-size:13px;font-weight:400}
+.line{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.coin{display:inline-flex;gap:7px;align-items:center;font-weight:700;white-space:nowrap}
+.coin::before{content:"฿";width:28px;height:28px;border-radius:50%;background:#f7b718;border:3px solid #c98505;color:#6b3f00;display:grid;place-items:center;font-size:15px;line-height:1}
+.dots{display:flex;gap:4px;flex:1 1 130px}.dots i{flex:1;height:11px;border-radius:6px;background:var(--key)}.dots .y{background:#2f9e56}.dots .h{background:#f0a21a}.dots .n{background:var(--red)}.dots .now{box-shadow:inset 0 0 0 3px var(--ink)}
+.talk{display:grid;grid-template-columns:84px minmax(0,1fr);gap:16px;align-items:center}.talk svg{width:84px;height:84px;border-radius:50%;border:3px solid var(--edge);background:var(--floor)}
+.say{position:relative;font-size:19px;line-height:1.5;font-weight:600;background:#fff;color:#43283a;border:3px solid var(--edge);border-radius:18px;padding:9px 13px}.say b{display:block;font-size:15px;color:#a82a55}.say::before{content:"";position:absolute;left:-10px;top:50%;width:14px;height:14px;margin-top:-8px;background:#fff;border:solid var(--edge);border-width:0 0 3px 3px;transform:rotate(45deg)}
+.ans{display:flex;align-items:center;justify-content:center;gap:10px;border:3px solid var(--teal);border-radius:15px;min-height:64px;font-size:20px}
+.ans .num{font-size:36px;line-height:1.2}
+.pad{--n:3}.pad button{font:700 25px/1.2 Mali,sans-serif;min-height:50px}
+.cash{--n:4}.cash button{font:700 21px/1.2 Mali,sans-serif;color:#fff;min-height:54px}
+.cash .c{border-radius:30px;background:#f3c54c;color:#4a2c00}
+.msg{border-radius:14px;padding:11px 14px;background:var(--key)}.msg.ok{background:#1f7a41;color:#fff}.msg.no{background:#a81c34;color:#fff}
+.bar{display:grid;grid-template-columns:52px minmax(0,1fr) 58px;gap:10px;align-items:center;margin-top:7px}.bar div{height:17px;border-radius:9px;background:var(--key);overflow:hidden}.bar b{display:block;height:100%;background:#2f9e56}
+.big{font-size:44px;line-height:1.15}
+ul{margin:0;padding-left:22px}
+.soft{color:var(--soft);font-size:15px}
+.wait{animation:in .4s ease-out}@keyframes in{from{transform:translateX(-230px)}}
+@media(min-width:860px){main{grid-template-columns:minmax(0,1.45fr) minmax(340px,1fr);align-items:start}header{grid-column:1/-1}#scene{position:sticky;top:16px}}
+@media(max-width:420px){#panel{padding:14px}.say{font-size:17px}.talk{grid-template-columns:68px minmax(0,1fr)}.talk svg{width:68px;height:68px}}
+@media(prefers-reduced-motion:reduce){.wait{animation:none}}
+</style></head><body><main>
+<header><h1>ตลาดนัดนักคิดเลข</h1><button id="snd" aria-pressed="true">เสียง: เปิด</button></header>
+<svg id="scene" viewBox="0 0 800 566" role="img" aria-label="แผงขายของในตลาดนัด"></svg>
+<section id="panel" aria-live="polite"></section>
+</main>
+<script>{
+const $=i=>document.getElementById(i),R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[R(0,a.length-1)],f=n=>n.toLocaleString('en-US');
+const OPS={add:'บวก',sub:'ลบ',mul:'คูณ',div:'หาร'},SIGN={add:'+',sub:'−',mul:'×',div:'÷'};
+const LV=[['ง่าย','ป.1–2'],['กลาง','ป.3–4'],['ยาก','ป.5–6']];
+// สินค้า: [ชื่อ, ลักษณนาม, ภาพในกรอบ 100x100]
+const ITEMS=[
+['มะม่วง','ลูก','<path d="M20 62C16 34 42 14 66 22c24 8 24 42 6 60-18 17-48 10-52-20z" fill="#ffb21c"/><path d="M72 82c18-18 18-52-6-60 10 24 0 50-34 66 14 6 30 4 40-6z" fill="#ef8514"/><path d="M62 22c2-12 14-16 26-13-3 12-14 17-26 13z" fill="#3f9142"/>'],
+['แตงโม','ลูก','<circle cx="50" cy="54" r="42" fill="#3c9a4b"/><path d="M34 16c-10 24-10 52 0 76M50 12c-3 28-3 56 0 84M66 16c10 24 10 52 0 76" stroke="#1d6433" stroke-width="7" fill="none"/><path d="M50 14c0-8 6-10 12-9" stroke="#7a4a1e" stroke-width="5" fill="none"/>'],
+['ส้ม','ลูก','<circle cx="50" cy="57" r="38" fill="#ff8a1f"/><path d="M80 34a38 38 0 0 1-56 51c30 4 56-18 56-51z" fill="#e5670c"/><path d="M50 22c4-13 16-16 28-12-5 12-16 16-28 12z" fill="#3f9142"/><ellipse cx="35" cy="42" rx="9" ry="6" fill="#ffc07a"/>'],
+['ไข่ไก่','ฟอง','<path d="M50 8c22 0 36 32 36 54S70 95 50 95 14 84 14 62 28 8 50 8z" fill="#f6cfa4"/><path d="M70 22c20 34 8 66-42 66 6 5 14 7 22 7 20 0 36-11 36-33 0-14-6-30-16-40z" fill="#e2a873"/>'],
+['นม','กล่อง','<path d="M22 32h56v63H22z" fill="#fff"/><path d="M60 32h18v63H60z" fill="#cfe3f2"/><path d="M22 32l10-18h36l10 18z" fill="#2f7fc4"/><path d="M32 6h36v10H32z" fill="#1f5f9a"/><path d="M22 62q14-12 28 0t28 0v20H22z" fill="#2f7fc4"/>'],
+['ขนมปัง','ก้อน','<path d="M12 48c-8-28 24-32 38-32s46 4 38 32l-6 8v39H18V56z" fill="#c9792f"/><path d="M22 47c-4-18 18-21 28-21s32 3 28 21l-6 8v31H28V55z" fill="#ffe0a3"/>'],
+['ดินสอ','แท่ง','<path d="M34 36h32v48H34z" fill="#ffc928"/><path d="M55 36h11v48H55z" fill="#e39b0b"/><path d="M34 36L50 5l16 31z" fill="#f6d9b0"/><path d="M44 17l6-12 6 12z" fill="#333"/><path d="M34 74h32v8H34z" fill="#a9b4bd"/><path d="M34 82h32v13H34z" fill="#ee6f86"/>'],
+['โดนัท','ชิ้น','<circle cx="50" cy="55" r="40" fill="#d08a45"/><path d="M12 50a38 36 0 0 1 76 0c0 12-8 8-13 18s-12 2-22 8-14-6-24-4-17-10-17-22z" fill="#f2699a"/><circle cx="50" cy="52" r="13" fill="#8a4d1e"/><path d="M28 38l8 5M52 24l8 4M70 44l-3 8M30 60l8-3M62 66l7-3" stroke="#fff3a8" stroke-width="5" stroke-linecap="round"/>']];
+// ---------- งานวาด: เส้นขอบหนา สีพาสเทล ----------
+const K='#43283a',ol=(s,w=9)=>`<g stroke="${K}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round">${s}</g>${s}`;
+const st=`stroke="${K}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"`;
+// ลูกค้า: [ชื่อ, ผิว, สีผม, ทรงหน้า, ทรงหลัง, ชุด, สีชุด, สีรอง, ของประดับ]
+const WHO=[
+['มะลิ','#ffe3cf','#f0823c','bang','long','dress','#5a4a78','#fff','band'],
+['กล้า','#f3c199','#8a4f36','puff','','short','#fff3d6','#6fae5c',''],
+['ฟ้า','#ffe3cf','#4d5196','bang','twin','dress','#6fb7f2','#fff','bow'],
+['ยายแก้ว','#ffdcc4','#f1eaf0','bang','bun','dress','#c86a9e','#ffe49a','glass'],
+['ตาสุข','#f7cba6','#fff6ea','curl','','short','#f5a93c','#8a6a4f','mus'],
+['พลอย','#ffe3cf','#ee7f98','bang','pony','dress','#3fae9f','#fff','band'],
+['ต้น','#d99a6c','#3d2b3a','puff','','short','#ef5f6b','#4a78c2','cap'],
+['ขวัญ','#fff0dc','#f7c93c','bang','bun','dress','#ef8a3c','#ffe49a','flower']];
+const limb=(d,c,w=13)=>`<path d="${d}" stroke="${K}" stroke-width="${w+10}" fill="none" stroke-linecap="round"/><path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`;
+function chib(w,mood){const[,sk,hr,fr,bk,out,c1,c2,ac]=w;
+ const back={long:`<path d="M-72-222C-96-150-88-104-62-106q12 10 26 0h72q14 10 26 0c26 2 34-44 10-116z" fill="${hr}" ${st}/>`,
+  twin:[-1,1].map(s=>`<g transform="scale(${s} 1)"><path d="M58-212c40-14 62 22 50 62-4 20-18 32-30 28 4-18-20-40-20-90z" fill="${hr}" ${st}/><circle cx="66" cy="-212" r="10" fill="#ff7d92" ${st}/></g>`).join(''),
+  pony:`<path d="M48-256c50-26 82 16 66 70-4 24-14 40-30 40 8-24-10-60-36-70z" fill="${hr}" ${st}/>`,
+  bun:`<circle cx="0" cy="-284" r="27" fill="${hr}" ${st}/><path d="M-10-296q12-8 20 4" stroke="#fff" stroke-opacity=".5" stroke-width="5" fill="none" stroke-linecap="round"/>`}[bk]||'';
+ const front={bang:`<path d="M-71-196C-84-290 84-290 71-196c-6-20-18-34-30-42-14 14-40 20-60 14-22 0-36 8-52 28z" fill="${hr}" ${st}/><path d="M-44-248q14-15 32-17" stroke="#fff" stroke-opacity=".55" stroke-width="7" fill="none" stroke-linecap="round"/>`,
+  puff:`<path d="M-72-198c-22-24-14-56 10-60 2-24 34-34 50-20 18-16 50-8 54 14 28-2 44 38 28 66-6-16-14-28-26-34-14 12-30 4-42 2-16 12-34 2-44 0-14 4-24 16-30 32z" fill="${hr}" ${st}/><path d="M-46-250q8-12 22-12" stroke="#fff" stroke-opacity=".4" stroke-width="7" fill="none" stroke-linecap="round"/>`,
+  curl:ol([[-66,-216,20],[-58,-244,22],[-34,-264,24],[0,-270,26],[34,-264,24],[58,-244,22],[66,-216,20],[-24,-242,20],[24,-242,20]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${hr}"/>`).join(''),10)}[fr];
+ const deco={band:'<path d="M-62-242Q0-300 62-242" stroke="#43283a" stroke-width="22" fill="none" stroke-linecap="round"/><path d="M-62-242Q0-300 62-242" stroke="#fff" stroke-width="13" fill="none" stroke-linecap="round"/><path d="M-50-254Q0-292 50-254" stroke="#d8c6e6" stroke-width="4" stroke-dasharray="2 12" fill="none" stroke-linecap="round"/>',
+  bow:`<path d="M34-268l-26-14v32zM34-268l26-14v32z" fill="#ffd23e" ${st}/><circle cx="34" cy="-267" r="8" fill="#ffb01f" ${st}/>`,
+  flower:ol([0,1,2,3,4].map(i=>`<circle cx="${46+13*Math.sin(i*1.257)}" cy="${-250-13*Math.cos(i*1.257)}" r="10" fill="#ff8fa8"/>`).join(''))+'<circle cx="46" cy="-250" r="7" fill="#ffe27a"/>',
+  cap:`<path d="M-72-226c0-74 144-74 144 0z" fill="#4a8fe0" ${st}/><path d="M-78-218q74-34 156 0-20 12-78 2-50 10-78-2z" fill="#ffd23e" ${st}/><circle cx="0" cy="-250" r="11" fill="#fff" ${st}/>`,
+  glass:`<g fill="#bfe6ff" fill-opacity=".35" stroke="#a8456f" stroke-width="5"><circle cx="-28" cy="-194" r="22"/><circle cx="28" cy="-194" r="22"/><path d="M-6-194h12"/></g>`,
+  mus:`<path d="M0-176c-14-10-30 0-32 12 14 6 26 2 32-4 6 6 18 10 32 4-2-12-18-22-32-12z" fill="#fff" ${st} stroke-width="4"/>`}[ac]||'';
+ const body=out=='dress'?`<path d="M-27-152h54l19 88q-46 18-92 0z" fill="${c1}" ${st}/><path d="M-14-150h28l4 26h-36zM-20-122h40l10 48q-30 12-60 0z" fill="${c2}"/><path d="M-26-120h52" stroke="${c2}" stroke-width="8"/><path d="M0-119l-13-7v14zM0-119l13-7v14z" fill="${c2}" stroke="${K}" stroke-width="3"/>`
+  :`<path d="M-33-98h66l4 44h-32l-5-14-5 14h-32z" fill="${c2}" ${st}/><path d="M-30-152h60l8 60h-76z" fill="${c1}" ${st}/><path d="M-12-152q12 16 24 0" fill="${sk}" stroke="${K}" stroke-width="4"/><circle cx="18" cy="-116" r="7" fill="${c2}"/><circle cx="-16" cy="-108" r="5" fill="${c2}"/>`;
+ const eyes=mood=='y'?`<path d="M-40-190q12-19 24 0M16-190q12-19 24 0" stroke="${K}" stroke-width="6" fill="none" stroke-linecap="round"/>`
+  :[-28,28].map(x=>`<ellipse cx="${x}" cy="-194" rx="14" ry="16" fill="#fff" stroke="${K}" stroke-width="4"/><ellipse cx="${x+1}" cy="-192" rx="9" ry="11" fill="#6b3f3a"/><ellipse cx="${x+1}" cy="-191" rx="5" ry="7" fill="#2b1520"/><circle cx="${x+4}" cy="-198" r="4" fill="#fff"/>`).join('');
+ const mouth=ac=='mus'?(mood=='y'?`<path d="M-7-162h14q-1 10-7 10t-7-10z" fill="#c33f55"/>`:''):mood=='y'?`<path d="M-12-174h24q-2 17-12 17t-12-17z" fill="#d9455c" stroke="${K}" stroke-width="4" stroke-linejoin="round"/>`:mood=='?'?`<ellipse cy="-167" rx="5" ry="6" fill="${K}"/>`:`<path d="M-8-171q8 8 16 0" stroke="${K}" stroke-width="4.5" fill="none" stroke-linecap="round"/>`;
+ return`<ellipse cy="-2" rx="56" ry="13" fill="${K}" opacity=".25"/>${back}${limb('M-15-62v46',sk,14)}${limb('M15-62v46',sk,14)}<path d="M-34-4q0-18 16-18t14 18zM4-4q-2-18 14-18t16 18z" fill="${K}" ${st}/>
+ ${limb('M-31-138q-18 16-28 40',sk)}${limb(mood=='y'?'M31-138q26-2 40-26':'M31-138q18 16 28 40',sk)}${body}
+ <circle cx="-69" cy="-190" r="12" fill="${sk}" ${st}/><circle cx="69" cy="-190" r="12" fill="${sk}" ${st}/><path d="M-70-206c0-70 140-70 140 0 0 42-30 60-70 60s-70-18-70-60z" fill="${sk}" ${st}/>
+ <ellipse cx="-47" cy="-172" rx="12" ry="8" fill="#ff8f8f" opacity=".6"/><ellipse cx="47" cy="-172" rx="12" ry="8" fill="#ff8f8f" opacity=".6"/>${eyes}<circle cy="-181" r="3" fill="#c9785f"/>${mouth}${front}${deco}`}
+const face=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="-12" rx="4" ry="5" fill="${K}"/><ellipse cx="12" rx="4" ry="5" fill="${K}"/><path d="M-5 4q5 6 10 0" stroke="${K}" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="-20" cy="7" rx="5" ry="3" fill="#ff6f86" opacity=".65"/><ellipse cx="20" cy="7" rx="5" ry="3" fill="#ff6f86" opacity=".65"/></g>`;
+const FACE=[[46,58],[50,58],[48,62],[48,62],[47,46],[50,60],[50,58,.62],[50,84,.6]];
+const art=k=>ol(ITEMS[k][2])+(k==1?'<ellipse cx="50" cy="61" rx="29" ry="15" fill="#8fd486"/>':'')+face(...FACE[k]);
+const item=(k,x,y,s)=>`<ellipse cx="${x+s/2}" cy="${y+s*.97}" rx="${s*.44}" ry="${s*.07}" fill="${K}" opacity=".25"/><g transform="translate(${x} ${y}) scale(${s/100})">${art(k)}</g>`;
+const tag=(x,t)=>{const w=Math.max(110,t.length*21+26);return`<rect x="${x-w/2}" y="446" width="${w}" height="56" rx="16" fill="#fff" ${st}/><text x="${x}" y="486" text-anchor="middle" font-size="35" font-weight="700" fill="#c22a55">${t}</text>`};
+const money=(x,y,v)=>{const c=NOTE[v];
+ if(!c)return`<ellipse cx="${x}" cy="416" rx="78" ry="10" fill="${K}" opacity=".25"/>`+ol(`<path d="M${x-26} 288c-68 38-82 128-34 128h120c48 0 34-90-34-128z" fill="#ff9eb5"/><path d="M${x-40} 254q20 14 40 0t40 0l-16 32h-48z" fill="#ff9eb5"/><path d="M${x-32} 280h64v12h-64z" fill="#ffd23e"/>`)+`<path d="M${x-56} 372q2-34 28-56" stroke="#fff" stroke-opacity=".6" stroke-width="8" fill="none" stroke-linecap="round"/><text x="${x}" y="376" text-anchor="middle" font-size="44" font-weight="700" fill="${K}">${f(v)} ฿</text>`;
+ return`<g transform="rotate(-6 ${x} ${y})"><rect x="${x-82}" y="${y-42}" width="164" height="88" rx="13" fill="${c}" ${st}/><rect x="${x-70}" y="${y-30}" width="140" height="64" rx="8" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="4"/><text x="${x}" y="${y+17}" text-anchor="middle" font-size="44" font-weight="700" fill="#fff">${f(v)}</text></g>`};
+// โต๊ะผลไม้กับเก้าอี้โดนัท
+const stool=(x,y)=>ol(`<path d="M${x-24} ${y}v30q24 14 48 0v-30z" fill="#e59a4f"/><ellipse cx="${x}" cy="${y}" rx="32" ry="17" fill="#ff9cc0"/>`)+`<ellipse cx="${x}" cy="${y}" rx="11" ry="5" fill="#c9668c"/><path d="M${x-22} ${y-3}l6 3M${x+14} ${y-8}l5 4M${x+18} ${y+7}l-6 1M${x-12} ${y+10}l6-2" stroke="#fff6b0" stroke-width="4" stroke-linecap="round"/>`;
+const table=(x,y,a,b,c)=>`<ellipse cx="${x}" cy="${y+58}" rx="94" ry="26" fill="${K}" opacity=".16"/>`+stool(x-104,y+8)+stool(x+104,y+8)+ol(`<path d="M${x-78} ${y}v36c0 40 156 40 156 0v-36z" fill="${a}"/><ellipse cx="${x}" cy="${y}" rx="78" ry="38" fill="${b}"/>`)+`<ellipse cx="${x}" cy="${y}" rx="63" ry="29" fill="${c}"/>`+[0,1,2,3,4,5].map(i=>`<path d="M${x} ${y}L${x+63*Math.cos(i*1.047+.4)} ${y+29*Math.sin(i*1.047+.4)}" stroke="${b}" stroke-width="5"/>`).join('')+`<path d="M${x-52} ${y+42}q14 12 34 16" stroke="#fff" stroke-opacity=".5" stroke-width="7" fill="none" stroke-linecap="round"/>`;
+const DECO=[['light','ไฟราว',80],['flag','ธงราว',120],['plant','ต้นไม้',160],['fish','โหลปลาทอง',200],['cat','แมวประจำร้าน',250],['rug','พรมแตงโม',300],['drink','ตู้น้ำหวาน',350],['neon','ป้ายไฟร้าน',400]];
+const NOTE={1000:'#8a6a4f',500:'#7a4bb0',100:'#cf3340',50:'#2a78bd',20:'#2f8c4b'};
+
+let S={view:'home',lv:0,ops:['add'],n:10,qs:[],i:0,inp:'',tray:[],tries:0,hint:false,done:null,log:[],streak:0,who:0,got:0};
+let P={coins:0,own:[],snd:true};
+try{P={...P,...JSON.parse(localStorage.getItem('shopgame')||'{}')}}catch{}
+const save=()=>{try{localStorage.setItem('shopgame',JSON.stringify(P))}catch{}};
+
+function make(op,lv){
+ const it=[...ITEMS.keys()].sort(()=>Math.random()-.5),a=it[0],nm=ITEMS[a][0],u=lv==0?ITEMS[a][1]:lv==1?'แพ็ก':'ลัง';
+ if(op=='add'){const k=lv==0?2:R(2,3),[lo,hi]=[[2,20],[15,180],[85,950]][lv],ns=Array.from({length:k},()=>R(lo,hi));
+  return{op,ns,it:it.slice(0,k),a:ns.reduce((x,y)=>x+y),unit:'บาท',t:`ขอซื้อ ${ns.map((p,i)=>ITEMS[it[i]][0]+(lv?(lv==1?'แพ็ก':'ลัง')+'ละ':'')+' '+f(p)+' บาท').join(' กับ ')} รวมเป็นเงินเท่าไร`}}
+ if(op=='sub'){const pay=pick([[20,50],[100,500],[500,1000]][lv]),t=R(Math.ceil(pay*.15),pay-1);
+  return{op,ns:[pay,t],it:[a],a:pay-t,unit:'บาท',t:`${nm}${lv?u+'ละ':'ราคา'} ${f(t)} บาท ฉันจ่าย ${f(pay)} บาท ต้องทอนเงินเท่าไร`}}
+ if(op=='mul'){const[n,p]=[[R(2,5),R(2,10)],[R(3,9),R(12,45)],[R(6,24),R(15,95)]][lv];
+  return{op,ns:[n,p],it:[a],u,a:n*p,unit:'บาท',t:`ขอซื้อ${nm} ${n} ${u} ${u}ละ ${p} บาท ต้องจ่ายเงินเท่าไร`}}
+ const[d,q]=[[R(2,5),R(2,10)],[R(3,9),R(6,30)],[R(6,15),R(12,60)]][lv],T=d*q,sh=Math.random()<.5;
+ return{op,ns:[T,d],sh,it:[a],u,a:q,unit:sh?'บาท':u,t:sh?`${nm} ${d} ${u} ราคารวม ${f(T)} บาท ตก${u}ละกี่บาท`:`ฉันมีเงิน ${f(T)} บาท ${nm}${u}ละ ${d} บาท ซื้อได้กี่${u}`}}
+const eq=q=>q.ns.map(f).join(` ${SIGN[q.op]} `);
+const parts=n=>String(n).split('').map((d,i,a)=>d*10**(a.length-1-i)).filter(Boolean);
+function hint(q){const[a,b]=q.ns;
+ if(q.op=='add'){if(q.ns.every(n=>n<10))return`เริ่มที่ ${Math.max(a,b)} แล้วนับต่อไปอีก ${Math.min(a,b)}`;
+  return'บวกทีละหลัก แล้วค่อยรวมกัน: '+[1,10,100].map((p,i)=>{const d=q.ns.map(n=>Math.floor(n/p)%10*p).filter(Boolean);return d.length&&`หลัก${['หน่วย','สิบ','ร้อย'][i]} ${d.join(' + ')}${d.length>1?' = '+f(d.reduce((x,y)=>x+y)):''}`}).filter(Boolean).join(', ')}
+ if(q.op=='sub'){const s=[];let x=b;for(const p of[10,100,1000]){const y=Math.min(a,Math.ceil(x/p)*p);if(y>x){s.push(`จาก ${f(x)} ถึง ${f(y)} คือ ${f(y-x)}`);x=y}}if(x<a)s.push(`จาก ${f(x)} ถึง ${f(a)} คือ ${f(a-x)}`);return'นับเพิ่มจากราคาไปหาเงินที่จ่าย: '+s.join(', ')+(s.length>1?' แล้วนำมารวมกัน':'')}
+ if(q.op=='mul'){if(b<=10&&a<=5)return`คูณคือการบวกซ้ำ: ${Array(a).fill(b).join(' + ')}`;
+  const[k,m]=parts(b).length>1?[b,a]:[a,b],p=parts(k);return p.length>1?`แยก ${k} เป็น ${p.join(' + ')} แล้วคูณทีละส่วน: ${p.map(x=>`${x} × ${m} = ${f(x*m)}`).join(', ')}`:`ลองนึกถึงสูตรคูณแม่ ${m}`}
+ return a>=b*10?`คิดย้อนจากการคูณ: ${b} × 10 = ${b*10}${q.a>10?` ยังเหลืออีก ${f(a-b*10)} ให้หารต่อ`:''}`:`คิดย้อนจากการคูณ: ${b} คูณอะไรได้ ${a} ลองท่องสูตรคูณแม่ ${b}`}
+
+function goods(q){
+ const many=(k,n)=>{if(n>12)return item(k,450,282,132)+`<text x="690" y="378" text-anchor="middle" font-size="72" font-weight="700" fill="#ffd23e" stroke="${K}" stroke-width="12" paint-order="stroke">× ${n}</text>`;
+  const c=n<=5?n:Math.ceil(n/2),s=Math.min(n<=5?125:88,400/c);return(n>5?`<path d="M${578-c*s/2} ${411-s}h${c*s+10}v13H${578-c*s/2}z" fill="#ffd98a" ${st} stroke-width="4"/>`:'')+Array.from({length:n},(_,i)=>{const r=Math.floor(i/c),rows=Math.ceil(n/c);return item(k,585-c*s/2+(i%c)*s,415-(rows-r)*s*1.0-(rows-r-1)*4,s*.95)}).join('')};
+ const[a,b]=q.ns;
+ if(q.op=='add')return q.it.map((k,i)=>{const w=430/q.it.length,x=365+w*(i+.5);return item(k,x-60,293,120)+tag(x,f(q.ns[i])+' ฿')}).join('');
+ if(q.op=='sub')return item(q.it[0],400,285,130)+tag(465,f(b)+' ฿')+money(675,362,a);
+ if(q.op=='mul')return many(q.it[0],a)+tag(585,`${q.u}ละ ${b} ฿`);
+ return q.sh?many(q.it[0],b)+tag(585,`รวม ${f(a)} ฿`):item(q.it[0],400,285,130)+tag(465,b+' ฿')+money(675,362,a)}
+let last='';
+function scene(){
+ const w=WHO[S.who%WHO.length],q=S.view=='play'&&S.qs[S.i],mood=q?(S.done==null?(S.tries?'?':'-'):S.done=='n'?'?':'y'):'y';
+ const key=S.view+S.i+S.who,anim=key!=last;last=key;
+ const has=k=>P.own.includes(k),own=(k,s)=>has(k)?s:'',other=n=>WHO[(S.who+n)%WHO.length];
+ const shelf=y=>`<path d="M22 ${y}h262v14H22z" fill="#ffd98a" ${st}/>`,mini=(k,x,y,s=48)=>`<g transform="translate(${x} ${y-s*.95}) scale(${s/100})">${art(k)}</g>`;
+ $('scene').innerHTML=`<rect width="800" height="700" fill="var(--floor)"/>
+ <path d="M0 420L420 240l110 46L0 520zM0 640L600 380l130 60L130 700H0zM330 700l470-205v120L600 700z" fill="var(--floor2)"/>
+ <path d="M0 0h330v150L0 288z" fill="var(--wall)"/><path d="M330 0h470v328L330 150z" fill="var(--wall2)"/>
+ <path d="M0 272L330 134v18L0 290zM330 134l470 178v18L330 152z" fill="#ffc64d" ${st}/>
+ <g transform="matrix(1 -.42 0 1 0 104)">${shelf(66)}${shelf(136)}${[2,4,0,5].map((k,i)=>mini(k,36+i*62,66)).join('')}${[7,3,1,4].map((k,i)=>mini(k,36+i*62,136)).join('')}</g>
+ <g transform="matrix(1 .379 0 1 330 0)"><rect x="205" y="-12" width="215" height="118" rx="16" fill="#fff" ${st}/><rect x="217" y="0" width="191" height="94" rx="9" fill="var(--sky)"/><circle cx="372" cy="28" r="15" fill="var(--sun)"/><path d="M217 78q30-34 62-12 34-34 66-4 32-18 63 4v20q0 8-8 8H225q-8 0-8-8z" fill="var(--hill)"/><path d="M312 0v94" stroke="#fff" stroke-width="9"/>
+ ${[0,1,2,3,4,5].map(i=>`<path d="M${196+i*39} -34h39v26a19.500 13 0 0 1-39 0z" fill="${i%2?'#fff':'#ff7d92'}" ${st}/>`).join('')}
+ ${own('neon',`<g transform="translate(-4 50)"><rect x="36" y="4" width="142" height="66" rx="20" fill="#3b2358" ${st}/><rect x="45" y="13" width="124" height="48" rx="13" fill="none" stroke="#7ff0ff" stroke-width="4"/><text x="107" y="48" text-anchor="middle" font-family="Mali" font-size="31" font-weight="700" fill="#ff9be0">อร่อย!</text></g>`)}</g>
+ ${own('light','<path d="M0 22q200 60 400 14t400 8" fill="none" stroke="#43283a" stroke-width="4"/>'+[[50,35],[130,48],[215,53],[300,50],[390,38],[480,24],[570,21],[660,25],[750,36]].map(([x,y],i)=>`<circle cx="${x}" cy="${y+16}" r="24" fill="#fff3a0" opacity=".35"/><circle cx="${x}" cy="${y+15}" r="12" fill="${['#ffe36e','#ff9cc0','#8fe0ff'][i%3]}" stroke="${K}" stroke-width="4"/>`).join(''))}
+ ${own('flag','<path d="M0 4q400 60 800 0" fill="none" stroke="#fff" stroke-width="4"/>'+Array.from({length:14},(_,i)=>{const t=(i+.5)/14,x=800*t,y=4+120*t*(1-t);return`<path d="M${x-19} ${y}h38l-19 34z" fill="${['#6fd0c0','#ffd23e','#ff8fa8','#7fb8ff'][i%4]}" stroke="${K}" stroke-width="4" stroke-linejoin="round"/>`}).join(''))}
+ ${own('drink',`<g transform="translate(330 312)"><ellipse rx="62" ry="13" fill="${K}" opacity=".25"/><path d="M-48-176l14-26 14 20h40l14-20 14 26z" fill="#6fb7f2" ${st}/><rect x="-50" y="-182" width="100" height="180" rx="18" fill="#6fb7f2" ${st}/><rect x="-37" y="-166" width="74" height="78" rx="10" fill="#dff6ff" ${st}/>${['#ff8fa8','#ffd23e','#7fd6a0'].map((c,i)=>`<rect x="${-30+i*22}" y="-150" width="16" height="50" rx="6" fill="${c}" stroke="${K}" stroke-width="3"/>`).join('')}${face(0,-62,1.1)}<rect x="-30" y="-38" width="60" height="24" rx="8" fill="#3d5f94" ${st}/></g>`)}
+ <g transform="translate(610 262)"><g transform="scale(.62)">${table(0,0,'#ffc46b','#ff9a3c','#ffd9a0')}</g></g>
+ ${q&&(q.op=='mul'||q.op=='div'&&q.sh)&&q.ns[q.op=='mul'?0:1]>5?'':`<g transform="translate(454 322) scale(.52)">${chib(other(2),'-')}</g><g transform="translate(742 356) scale(.52)">${chib(other(5),'y')}</g>`}
+ ${own('rug',`<ellipse cx="165" cy="526" rx="152" ry="42" fill="#5fb870" ${st}/><ellipse cx="165" cy="525" rx="133" ry="33" fill="#f3ffe6"/><ellipse cx="165" cy="525" rx="121" ry="28" fill="#ff7d86"/>${[[90,520],[120,540],[205,543],[240,522],[165,508]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="6" ry="4" fill="${K}"/>`).join('')}`)}
+ ${own('plant',`<g transform="translate(46 512)">${ol('<path d="M-4-40c-40-20-44-70-30-94 22 20 34 54 30 94zM0-40c-10-60 4-100 22-114 14 40 6 84-22 114zM4-40c10-36 26-56 44-60 0 34-18 54-44 60z" fill="#6cc27a"/><path d="M-32-42h64l-9 48h-46z" fill="#ff9c6b"/>')}${face(0,-20,.9)}</g>`)}
+ <g class="${anim?'wait':''}"><g transform="translate(165 530) scale(1.08)">${chib(w,mood)}</g></g>
+ <rect x="302" y="392" width="484" height="150" rx="50" fill="${K}" opacity=".18" transform="translate(0 12)"/>
+ <rect x="302" y="362" width="484" height="172" rx="48" fill="#f6dfc0" ${st}/><path d="M305 478v8q0 45 46 45h386q46 0 46-45v-8q0 36-46 36H351q-46 0-46-36z" fill="#dcb58e"/><path d="M306 446q4 34 46 34h384q42 0 46-34" fill="none" stroke="#ff8a7a" stroke-width="7"/><rect x="302" y="348" width="484" height="92" rx="46" fill="#fff4de" ${st}/><path d="M340 364h120M478 364h16" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+ ${own('fish',`<g transform="translate(346 384) scale(.72)">${ol('<path d="M-30-40h60c30 30 16 76-30 76s-60-46-30-76z" fill="#d8f3ff"/>')}<path d="M-43-12h86c6 26-10 46-43 46s-49-20-43-46z" fill="#7fd0ee"/><path d="M8 10l20-12v24z" fill="#ff8a2e" ${st}/><ellipse cx="-4" cy="10" rx="17" ry="12" fill="#ff8a2e" ${st}/><circle cx="-11" cy="7" r="3" fill="${K}"/></g>`)}
+ ${table(370,622,'#8fce7c','#5fb870','#ff8b92')}${table(655,622,'#ffc46b','#ff9a3c','#ffd9a0')}
+ ${own('cat',`<g transform="translate(276 548) scale(.86)"><ellipse rx="42" ry="9" fill="${K}" opacity=".25"/>${limb('M30-14q34-4 24-40','#fff',11)}${ol('<path d="M-30 0c-6-30 4-46 30-46s36 16 30 46z" fill="#fff"/><path d="M-44-66l-2-42 26 16h40l26-16-2 42c0 26-20 36-44 36s-44-10-44-36z" fill="#fff"/>')}<path d="M6-91h14l24-15-2 40q-26-2-36-25z" fill="#ffb35c"/>${face(0,-62,1.15)}</g>`)}
+ <g font-family="Mali,sans-serif">${q?goods(q):[0,2,7,4].map((k,i)=>item(k,392+i*94,322,88)).join('')+`<rect x="374" y="450" width="340" height="54" rx="20" fill="#fff" ${st}/><text x="544" y="489" text-anchor="middle" font-size="36" font-weight="700" fill="#b8375a">${S.view=='end'?'ขอบคุณที่อุดหนุน':'ยินดีต้อนรับ'}</text>`}</g>`;
+ $('scene').setAttribute('aria-label',q?`${w[0]}กำลังซื้อของ: ${q.t}`:'ร้านคาเฟ่การ์ตูนที่มีลูกค้ายืนรอ');
+}
+const opt=(id,on,h)=>`<button id="${id}" aria-pressed="${!!on}">${h}</button>`;
+const decoUI=()=>`<fieldset><legend>แต่งร้านด้วยเหรียญที่หาได้</legend><div class="row" style="--n:2">${DECO.map(([k,n,c])=>`<button id="d-${k}" ${P.own.includes(k)||P.coins<c?'disabled':''}>${n}<small>${P.own.includes(k)?'ซื้อแล้ว':c+' เหรียญ'}</small></button>`).join('')}</div></fieldset>`;
+const drawer=q=>q.op=='sub';
+function panel(){
+ const foc=document.activeElement?.id;let h='';
+ if(S.view=='home')h=`<div class="line"><h2>วันนี้จะฝึกอะไร</h2><span class="coin">${f(P.coins)}</span></div>
+ <fieldset><legend>เลือกโจทย์ (เลือกได้หลายแบบ)</legend><div class="row" style="--n:4">${Object.keys(OPS).map(o=>opt('o-'+o,S.ops.includes(o),OPS[o]+`<small>${{add:'รวมเงิน',sub:'ทอนเงิน',mul:'ซื้อหลายชิ้น',div:'แบ่งราคา'}[o]}</small>`)).join('')}</div></fieldset>
+ <fieldset><legend>ระดับ</legend><div class="row">${LV.map((l,i)=>opt('l-'+i,S.lv==i,l[0]+`<small>${l[1]}</small>`)).join('')}</div></fieldset>
+ <fieldset><legend>จำนวนลูกค้า</legend><div class="row">${[5,10,20].map(n=>opt('n-'+n,S.n==n,n+' คน')).join('')}</div></fieldset>
+ <button id="start" class="go">เปิดร้าน</button>${decoUI()}`;
+ if(S.view=='play'){const q=S.qs[S.i],v=drawer(q)?S.tray.reduce((a,b)=>a+b,0):S.inp;
+ h=`<div class="line"><b>ลูกค้า ${S.i+1}/${S.qs.length}</b><div class="dots" aria-hidden="true">${S.qs.map((_,i)=>`<i class="${S.log[i]?.r||(i==S.i?'now':'')}"></i>`).join('')}</div><span class="coin">${f(P.coins)}</span></div>
+ <div class="talk"><svg viewBox="-92 -318 184 184" aria-hidden="true">${chib(WHO[S.who%WHO.length],S.done==null?(S.tries?'?':'-'):S.done=='n'?'?':'y')}</svg><p class="say"><b>${WHO[S.who%WHO.length][0]}</b> ${q.t}</p></div>
+ <div class="ans">${drawer(q)?'เงินทอน':'คำตอบ'} <span class="num">${v===''||(drawer(q)&&!S.tray.length)?'?':f(+v)}</span> ${q.unit}</div>`;
+ if(S.done!=null)h+=`<div class="msg ${S.done=='n'?'no':'ok'}"><b>${S.done=='y'?'ถูกต้อง เก่งมาก':S.done=='h'?'ถูกแล้ว ไม่ยอมแพ้ เยี่ยมมาก':'ข้อนี้ยังไม่ถูก มาดูวิธีคิดกัน'}</b>${S.got?` ได้ ${S.got} เหรียญ`:''}<div class="num" style="font-size:24px">${eq(q)} = ${f(q.a)}</div>${S.done=='n'?hint(q):''}</div><button id="next" class="go">${S.i+1<S.qs.length?'ลูกค้าคนต่อไป':'ปิดร้าน ดูผลวันนี้'}</button>`;
+ else{if(S.tries)h+=`<div class="msg no"><b>ยังไม่ใช่ ลองอีกครั้งนะ</b></div>`;
+ if(S.hint)h+=`<div class="msg"><b>คำใบ้</b> ${hint(q)}</div>`;
+ h+=drawer(q)?`<div class="row cash">${[500,100,50,20,10,5,2,1].filter(d=>d<q.ns[0]).map(d=>`<button id="c-${d}" aria-label="เพิ่มเงิน ${d} บาท" class="${d<20?'c':''}" ${d>=20?`style="background:${NOTE[d]}"`:''}>${d}</button>`).join('')}</div><div class="row" style="--n:2"><button id="undo" ${S.tray.length?'':'disabled'}>หยิบคืน</button><button id="clr" ${S.tray.length?'':'disabled'}>เริ่มใหม่</button></div>`
+ :`<div class="row pad">${[1,2,3,4,5,6,7,8,9].map(d=>`<button id="k-${d}">${d}</button>`).join('')}<button id="clr" style="font-size:17px">ล้าง</button><button id="k-0">0</button><button id="undo" style="font-size:17px">ลบ 1 ตัว</button></div>`;
+ h+=`<button id="send" class="go" ${v===''||(drawer(q)&&!S.tray.length)?'disabled':''}>${drawer(q)?'ทอนเงินให้ลูกค้า':'ส่งคำตอบ'}</button><div class="row" style="--n:2"><button id="hint" ${S.hint?'disabled':''}>ขอคำใบ้</button><button id="quit">เลิกขาย</button></div>`}}
+ if(S.view=='end'){const L=S.log,ok=L.filter(x=>x.r=='y').length,bad=L.map((x,i)=>[x,S.qs[i]]).filter(([x])=>x.r!='y');
+ h=`<h2>ปิดร้านแล้ว</h2><p><span class="num big">${ok}/${L.length}</span> ข้อ ตอบถูกเองตั้งแต่ครั้งแรก</p><div class="line"><span>วันนี้ได้ ${f(L.reduce((a,x)=>a+x.c,0))} เหรียญ</span><span class="coin">${f(P.coins)}</span></div>
+ <div>${Object.keys(OPS).map(o=>{const a=L.filter((x,i)=>S.qs[i].op==o),y=a.filter(x=>x.r=='y').length;return a.length?`<div class="bar">${OPS[o]}<div><b style="width:${y/a.length*100}%"></b></div>${y}/${a.length}</div>`:''}).join('')}</div>
+ ${bad.length?`<div><b>ข้อที่ควรทบทวน</b><ul>${bad.map(([x,q])=>`<li>${eq(q)} = ${f(q.a)} <span class="soft">${x.r=='h'?'(ใช้คำใบ้หรือตอบซ้ำ)':'(ยังไม่ถูก)'}</span></li>`).join('')}</ul></div><button id="again" class="go">ฝึกข้อที่พลาดอีกครั้ง</button>`:'<p><b>ถูกครบทุกข้อเลย ลองเพิ่มระดับดูไหม</b></p>'}
+ <div class="row" style="--n:2"><button id="home">เปิดร้านวันใหม่</button><button id="copy">คัดลอกผลส่งครู</button></div>${decoUI()}`}
+ $('panel').innerHTML=h;const e=foc&&$(foc);if(e&&!e.disabled)e.focus({preventScroll:true});
+ $('snd').textContent='เสียง: '+(P.snd?'เปิด':'ปิด');$('snd').setAttribute('aria-pressed',P.snd)}
+const wide=matchMedia('(min-width:860px)'),fit=()=>$('scene').setAttribute('viewBox',`0 0 800 ${wide.matches?700:566}`);wide.addEventListener('change',fit);fit();
+const draw=()=>{scene();panel();save()};
+let ac;function beep(ns){if(!P.snd)return;try{ac??=new AudioContext();ac.resume();ns.forEach((n,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.11;o.type='triangle';o.frequency.value=n;g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.23)})}catch{}}
+const fresh=()=>Object.assign(S,{inp:'',tray:[],tries:0,hint:false,done:null,got:0,who:(S.who+R(1,WHO.length-1))%WHO.length});
+function begin(qs){S.qs=qs;S.i=0;S.log=[];S.streak=0;S.view='play';fresh()}
+function finish(r){const q=S.qs[S.i];S.done=r;S.streak=r=='y'?S.streak+1:0;S.got=r=='y'?10+(S.streak%3?0:5):r=='h'?5:0;P.coins+=S.got;S.log[S.i]={r,c:S.got};beep(r=='n'?[300,250]:[660,830,990])}
+function act(id){const[k,v]=id.split('-'),q=S.qs[S.i];
+ if(k=='snd')P.snd=!P.snd;
+ else if(k=='o'){const a=S.ops.includes(v)?S.ops.filter(x=>x!=v):[...S.ops,v];if(a.length)S.ops=a}
+ else if(k=='l')S.lv=+v;else if(k=='n')S.n=+v;
+ else if(k=='d'){const d=DECO.find(x=>x[0]==v);if(P.coins>=d[2]&&!P.own.includes(v)){P.coins-=d[2];P.own.push(v);beep([520,780])}}
+ else if(k=='start'){const qs=[],seen=new Set();for(let i=0;i<S.n;i++){let x,t=0;do x=make(S.ops[i%S.ops.length],S.lv);while(seen.has(x.op+x.ns)&&t++<60);seen.add(x.op+x.ns);qs.push(x)}begin(qs.sort(()=>Math.random()-.5))}
+ else if(k=='again')begin(S.qs.filter((_,i)=>S.log[i]&&S.log[i].r!='y'));
+ else if(k=='k'){if(S.inp.length<6)S.inp=String(+(S.inp+v));beep([440])}
+ else if(k=='c'){if(S.tray.length<40)S.tray.push(+v);beep([700])}
+ else if(k=='undo'){S.tray.pop();S.inp=S.inp.slice(0,-1)}
+ else if(k=='clr'){S.tray=[];S.inp=''}
+ else if(k=='hint')S.hint=true;
+ else if(k=='send'){const a=drawer(q)?S.tray.reduce((x,y)=>x+y,0):+S.inp;if(a==q.a)finish(S.tries||S.hint?'h':'y');else if(S.tries)finish('n');else{S.tries=1;S.hint=true;S.inp='';S.tray=[];beep([300,250])}}
+ else if(k=='next'){if(S.i+1<S.qs.length){S.i++;fresh()}else S.view='end'}
+ else if(k=='quit')S.view=S.log.length?'end':'home';
+ else if(k=='home')S.view='home';
+ else if(k=='copy'){const L=S.log,t=`ผลตลาดนัดนักคิดเลข ระดับ${LV[S.lv][0]}: ถูกตั้งแต่ครั้งแรก ${L.filter(x=>x.r=='y').length}/${L.length} ข้อ\n`+L.map((x,i)=>`${eq(S.qs[i])} = ${f(S.qs[i].a)} : ${{y:'ถูก',h:'ถูกหลังดูคำใบ้หรือตอบซ้ำ',n:'ยังไม่ถูก'}[x.r]}`).join('\n');
+  const say=m=>{const b=$('copy');if(b)b.textContent=m};try{navigator.clipboard.writeText(t).then(()=>say('คัดลอกแล้ว'),()=>say('คัดลอกไม่ได้'))}catch{say('คัดลอกไม่ได้')}return}
+ draw();if(['start','again','home'].includes(k)||(k=='next'&&S.view=='end'))scrollTo(0,0)}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled)act(b.id)});
+document.addEventListener('keydown',e=>{if(S.view!='play'||e.ctrlKey||e.metaKey||e.altKey)return;let id;
+ if(/^\d$/.test(e.key))id='k-'+e.key;else if(e.key=='Backspace')id='undo';else if(e.key=='Enter'&&(e.target.tagName!='BUTTON'))id=S.done!=null?'next':'send';
+ const b=id&&$(id);if(b&&!b.disabled){e.preventDefault();act(id)}});
+draw();
+}</script></body></html>
