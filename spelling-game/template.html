@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>คาเฟ่ตัวสะกด</title>
+<meta name="claude:search" content="เกมฝึกอ่านและสะกดคำไทยที่มีตัวสะกด 8 มาตรา ผู้เล่นเป็นพนักงานร้าน เสิร์ฟตัวสะกดให้ลูกค้าที่มาต่อแถว มี 5 เกม ได้แก่ ผสมเสียง เติมตัวสะกด อ่านแล้วเลือกภาพ คู่คำสับสน และเรียงคำ พร้อมหน้าสรุปผลสำหรับครู Thai spelling and phonics game with final consonants, a cute cartoon café street with chibi customers and an elephant mascot.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mali:wght@500;700&family=Sarabun:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light;--sky:#ffc94d;--ink:#4a2b20;--red:#d6335c;--deep:#8f1c3b;--dark:#54408f;--card:#fffaf0;--blue:#1f5fb4}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{margin:0;background:#f6d3a2;color:var(--ink);font:17px/1.65 Sarabun,"Noto Sans Thai",sans-serif;overflow-x:clip}
+h1,h2,h3,button,select,.lbl{font-family:Mali,Sarabun,sans-serif;font-weight:700}
+h1{font-size:clamp(34px,7vw,52px);line-height:1.3;margin:0}
+h2{font-size:26px;line-height:1.4;margin:0 0 10px}h3{font-size:19px;margin:0 0 6px}
+p{margin:0 0 10px;max-width:62ch}
+button,select,input{font-size:17px;color:inherit;min-height:48px;border-radius:14px;border:2px solid var(--ink);background:var(--card);padding:6px 16px}
+button{cursor:pointer}button:disabled{cursor:default}
+:focus-visible{outline:4px solid var(--blue);outline-offset:3px}
+.w{max-width:1000px;margin:auto;padding-inline:16px}
+.go{background:var(--red);color:#fff;border-color:var(--deep)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.sp{justify-content:space-between}
+/* ฉาก */
+.scene{position:relative;overflow:hidden;border-bottom:4px solid var(--ink)}
+.scene>.bg{position:absolute;inset:0;width:100%;height:100%}.scene>:not(.bg){position:relative}
+.home{height:clamp(540px,72vw,700px);padding-top:14px}
+.board{background:var(--card);border:9px solid #4b8fe0;outline:3.5px solid var(--ink);border-radius:26px;padding:2px 20px;font-size:clamp(25px,6vw,42px);box-shadow:inset 0 0 0 3px var(--ink)}
+.stage{padding:12px 0 18px;min-height:330px}
+.talk{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:10px}
+.queue{width:clamp(150px,44vw,290px);flex:0 1 auto}
+.bub{position:relative;background:#fff;border:4px solid var(--ink);border-radius:26px;padding:12px;min-width:120px;text-align:center}
+.bub::before{content:"";position:absolute;left:-15px;top:52%;width:22px;height:22px;background:#fff;border:solid var(--ink);border-width:0 0 4px 4px;transform:rotate(45deg)}
+.bub .pic{display:block;width:clamp(96px,28vw,160px);aspect-ratio:1}.bub .big{font-size:clamp(46px,13vw,84px)}
+.big{font:700 60px/1.5 Sarabun,"Noto Sans Thai",sans-serif;white-space:nowrap}
+.counter{position:relative;display:flex;justify-content:center;align-items:flex-end;gap:10px;max-width:640px;margin:0 auto;padding:4px 10px 18px}
+.counter::before{content:"";position:absolute;inset:auto 12px 0;height:56px;background:linear-gradient(#ffe3b3 0 16px,#4a2b20 16px 19px,#c98352 19px);border:3.5px solid var(--ink);border-radius:12px}
+.dish{position:relative;width:clamp(140px,40vw,200px)}.dish.cup{width:clamp(104px,29vw,146px)}.dish svg{display:block;width:100%}
+.dish b{position:absolute;left:50%;top:64%;transform:translate(-50%,-50%);background:var(--card);border:3px solid var(--ink);border-radius:12px;padding:0 .3em;font:700 clamp(30px,8.5vw,44px)/1.45 Sarabun,"Noto Sans Thai",sans-serif;white-space:nowrap}
+.cup b{left:45%;top:60%;color:var(--blue)}.f{color:var(--blue)}
+.in{animation:in .5s ease-out}@keyframes in{from{transform:translateY(-70px)}}
+.come{animation:come .5s ease-out}@keyframes come{from{transform:translateX(-60px)}}
+.joy{animation:joy .4s 3}@keyframes joy{50%{transform:translateY(-12px)}}
+.shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+@media(prefers-reduced-motion:reduce){.in,.shake,.come,.joy{animation:none}}
+.ground{background:var(--dark);color:#fffdf5;padding-block:26px 44px}
+.ground button,.ground select,.ground input{color:var(--ink)}.ground .go{color:#fff}
+.ground :focus-visible{outline-color:#fff}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px;margin:0 0 26px}
+.modes button,.opts button{border-width:3.5px;border-radius:20px;box-shadow:0 5px 0 #0004}.modes button{display:flex;gap:14px;align-items:center;text-align:left;padding:12px 14px;line-height:1.4}
+.modes svg{width:52px;height:52px;flex:none}.modes small{display:block;font:400 15px/1.45 Sarabun,sans-serif}
+.chips button[aria-pressed=true]{background:var(--sky)}
+.chips button[aria-pressed=false]{background:#ffffff1f;color:#fff;border-color:#ffffff80}
+.chips big{font:700 24px/1.3 Sarabun,sans-serif}
+/* เล่น */
+.bar{flex:1 1 120px;height:14px;border-radius:9px;background:#fff8;overflow:hidden}.bar i{display:block;height:100%;background:var(--red)}.bar{border:2px solid var(--ink);background:#fff}
+.q{text-align:center;font:700 20px/1.5 Mali,Sarabun,sans-serif;margin:10px auto 0}
+.opts{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:0 0 16px}
+.opts button{font:700 46px/1.45 Sarabun,"Noto Sans Thai",sans-serif;min-width:92px;padding:2px 20px}
+.opts button.p{padding:10px;width:min(29%,170px);min-width:0;aspect-ratio:1;background:#d4ecf7}.opts .p svg{width:100%;height:100%;display:block}
+.opts .no{opacity:.42;border-style:dashed}.opts .yes{outline:6px solid var(--sky)}
+.say{min-height:3.4em;text-align:center;margin:0 auto 12px;font-size:19px}
+.slots{position:relative;display:flex;gap:8px;justify-content:center;margin:12px 0 14px}
+.slots span{width:clamp(50px,13vw,72px);height:84px;background:var(--card);border:3px solid var(--ink);border-radius:12px;display:grid;place-items:center;font:700 38px/1.4 Sarabun,sans-serif}.slots .t{border-color:var(--blue);color:var(--blue);border-width:4px}
+.words{display:flex;flex-wrap:wrap;gap:12px;padding:0;margin:14px 0 24px;list-style:none}
+.words li{background:var(--card);color:var(--ink);border-radius:14px;padding:8px 14px;display:flex;gap:10px;align-items:center;font:700 28px/1.5 Sarabun,sans-serif}.words svg{width:40px;height:40px}.words small{font-size:15px;font-weight:400}
+.st{display:grid;grid-template-columns:6em 1fr 6.2em;gap:10px;align-items:center;padding:7px 0}.st .bar{background:#0002;flex:none}
+.panel{background:var(--card);border:3.5px solid var(--ink);border-radius:20px;padding:20px;margin:16px 0}
+label.ck{display:flex;gap:12px;align-items:flex-start;padding:8px 0;cursor:pointer}.ck input{width:26px;height:26px;min-height:0;flex:none;margin:2px 0;accent-color:var(--red)}
+.note{font-size:15px}.ground a{color:#fff}
+.sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+#app{min-height:100vh;display:flex;flex-direction:column}.ground{flex:1}
+.opts button[data-a^="p:"]{min-width:74px;padding:2px 13px;font-size:42px}.opts button.p[data-a]{min-width:0;padding:10px}
+.opts button:not([data-a^="p:"]){font:700 20px/1.5 Mali,Sarabun,sans-serif;min-height:56px;padding:6px 26px}
+</style></head><body>
+<main id="app"></main><div id="live" class="sr" aria-live="polite"></div>
+<script id="ic" type="application/json">/*ICONS*/</script>
+<script>{
+const IC=JSON.parse(document.getElementById('ic').textContent),$=s=>document.querySelector(s),app=$('#app');
+const pic=(n,c='',l='')=>`<svg class="${c}" viewBox="0 0 32 32" ${l?`role="img" aria-label="${l}"`:'aria-hidden="true"'}>${IC[n]}</svg>`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`);
+// มาตราตัวสะกด: ชื่อ, เสียงเรียกพยัญชนะ, กลุ่มเสียง, วิธีวางปาก
+const M={
+ 'ง':['แม่กง','งอ','n','อ้าปาก โคนลิ้นยกขึ้น เสียงออกจมูก'],
+ 'น':['แม่กน','นอ','n','ปลายลิ้นแตะหลังฟันบน เสียงออกจมูก'],
+ 'ม':['แม่กม','มอ','n','ปิดริมฝีปาก เสียงออกจมูก'],
+ 'ย':['แม่เกย','ยอ','g','ฉีกยิ้มตอนท้าย คล้ายเสียง อี'],
+ 'ว':['แม่เกอว','วอ','g','ห่อปากตอนท้าย คล้ายเสียง อู'],
+ 'ก':['แม่กก','กอ','s','อ้าปาก โคนลิ้นยกปิด เสียงหยุดทันที'],
+ 'ด':['แม่กด','ดอ','s','ปลายลิ้นแตะหลังฟันบน เสียงหยุดทันที'],
+ 'บ':['แม่กบ','บอ','s','ปิดริมฝีปาก เสียงหยุดทันที']};
+const KEYS=Object.keys(M);
+// คำ | เสียงก่อนเติมตัวสะกด | ภาพ | กลุ่มภาพที่คล้ายกัน (ห้ามออกคู่กัน) | คำหลอก
+const W=`ลิง|ลิ|monkey||ลิบ ลิด ลิ้น
+ยุง|ยุ|mosquito||ยุบ ยุค
+แดง|แด|red-circle||แดน แดด
+แกง|แก|pot-of-food|f|แกน แกว
+ทาง|ทา|motorway||ทาน ทาบ ทาก ทาม
+ถุง|ถุ|shopping-bags||
+ขิง|ขิ|ginger-root|f|
+สอง|สอ|keycap-2|n|สอน สอบ สอด สอย
+เตียง|เตีย|bed|z|เตียน
+ธง|โธะ|triangular-flag||
+รัง|ระ|nest-with-eggs||รัก รับ รัด รัน
+จาน|จา|fork-and-knife-with-plate|f|จาม จาง
+แขน|แข|flexed-biceps||แขก แขม
+นอน|นอ|person-in-bed|z|นอก นอง นอม
+ปีน|ปี|person-climbing|w|ปีก ปีบ
+ฟัน|ฟะ|tooth||ฟัง ฟัก ฟัด
+เดิน|เดอ|person-walking|w|เดิม
+ฝน|โฝะ|cloud-with-rain|y|
+ฟืน|ฟือ|wood||
+จาม|จา|sneezing-face|m|จาน จาง
+ชิม|ชิ|face-savoring-food|me|ชิน ชิด ชิง
+ชาม|ชา|bowl-with-spoon|f|ชาย ชาว
+โคม|โค|red-paper-lantern||โคน โคก
+ถาม|ถา|person-raising-hand|p|ถาด ถาง
+สาม|สา|keycap-3|n|สาย สาว สาน สาด สาบ
+ลม|โละ|wind-face|y|ลง ลบ ลด
+นม|โนะ|glass-of-milk|f|นก นบ
+ดม|โดะ|nose||ดง ดก
+เข็ม|เขะ|sewing-needle||เข็น เข็ด
+ยิ้ม|ยิ้|grinning-face-with-smiling-eyes|e|
+ยาย|ยา|old-woman|p|ยาว ยาม ยาง ยาน
+หอย|หอ|spiral-shell||หอม หอบ หอก หอน
+ลอย|ลอ|balloon||ลอง ลอก ลอด ลอบ ลอน
+ชาย|ชา|man|p|ชาม ชาว
+คอย|คอ|hourglass-not-done||คอก คอน คอด
+ดอย|ดอ|mountain|v|ดอก ดอง ดอน
+แมว|แม|cat-face||แมน แมง แมม
+ดาว|ดา|star|y|ดาบ ดาม
+ขาว|ขา|white-circle||ขาย ขาด ขาน ขาม
+วิว|วิ|national-park|v|วิน วิก
+ข้าว|ข้า|cooked-rice|f|ข้าง ข้าม
+ข่าว|ข่า|newspaper||ข่าย
+ว่าว|ว่า|kite||ว่าง ว่าน ว่าย
+ปาก|ปา|mouth|me|ปาน ปาด ปาง ปาม
+ตึก|ตึ|office-building||ตึง
+ปีก|ปี|wing||ปีน ปีบ
+โลก|โล|globe-showing-asia-australia||โลง โลม โลด
+ดอก|ดอ|cherry-blossom||ดอย ดอง ดอน
+นก|โนะ|bird||นม นบ
+ผัก|ผะ|leafy-green|f|ผัด ผัน ผับ
+รัก|ระ|red-heart|h|รัง รับ รัด รัน
+เด็ก|เดะ|child|p|
+มีด|มี|kitchen-knife|k|
+วาด|วา|artist|p|วาง วาน วาบ วาว
+แดด|แด|sun|y|แดง แดน
+พูด|พู|speaking-head|me|พูน
+ปอด|ปอ|lungs||ปอก ปอง ปอน
+กอด|กอ|hugging-face|eh|กอง กอบ กอก
+มด|โมะ|ant||
+เป็ด|เปะ|duck||เป็น
+เห็ด|เหะ|mushroom||เห็น
+เจ็ด|เจะ|keycap-7|n|เจ็บ
+ดาบ|ดา|dagger|k|ดาว ดาม
+จูบ|จู|kiss-mark|mh|จูง จูน
+อาบ|อา|person-taking-bath|p|อาย
+สิบ|สิ|keycap-10|n|สิง สิน
+ชอบ|ชอ|thumbs-up|h|ชอน
+กบ|โกะ|frog||กด กก กง
+นับ|นะ|abacus|n|นัด นัก`.split('\n').map((l,i)=>{const[w,b,img,tag,d]=l.split('|');const f=w.slice(-1);return{i,w,b,f,h:w.slice(0,-1),img,tag,d:d?d.split(' '):[],ch:b!==w.slice(0,-1),tone:/[่้]/.test(w)}});
+const MODES={
+ learn:['ผสมเสียง','ดูและฟังว่าคำเปลี่ยนไปอย่างไรเมื่อมีตัวสะกด','ant'],
+ fill:['เติมตัวสะกด','ดูภาพ แล้วเลือกแก้วตัวสะกดให้ถูก','mouth'],
+ read:['อ่านแล้วเลือกภาพ','อ่านคำด้วยตัวเอง แล้วแตะภาพที่ตรงกัน','cat-face'],
+ pair:['คู่คำสับสน','แยกคำที่ต่างกันแค่ตัวสะกด','fork-and-knife-with-plate'],
+ spell:['เรียงคำ','แตะตัวอักษรทีละตัวจนเป็นคำ','bird']};
+// ---------- ข้อมูลที่จำไว้ในเครื่อง
+const KEY='thai-final-cafe-1';
+let D={cur:'ผู้เล่น 1',pl:{'ผู้เล่น 1':{}},set:{m:['ง','น','ม'],n:6,o:3,ch:false,tone:false,col:true,rate:.7}};
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o)D={...D,...o,set:{...D.set,...o.set}}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
+const S=()=>D.set,me=()=>{const p=D.pl[D.cur];p.s??={};p.c??={};return p};
+let V='home',R=null,draft='',arm='';
+// ---------- เสียงอ่าน
+let voice=null;const syn=window.speechSynthesis;
+const find=()=>{const had=voice;voice=syn?.getVoices().find(v=>/^th/i.test(v.lang))||null;if(!had&&voice&&(V==='home'||V==='teacher'))draw()};
+const say=(...t)=>{if(!voice)return;syn.cancel();for(const x of t){const u=new SpeechSynthesisUtterance(x);u.voice=voice;u.lang=voice.lang;u.rate=S().rate;syn.speak(u)}};
+const blend=w=>`${w.b} – ${M[w.f][1]} – ${w.w}`,sayBlend=w=>say(w.b,M[w.f][1],w.w);
+// ---------- ตรรกะเกม
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const pool=()=>W.filter(w=>S().m.includes(w.f)&&(S().ch||!w.ch)&&(S().tone||!w.tone));
+const clash=(a,b)=>[...a.tag].some(c=>b.tag.includes(c));
+function start(mode){
+ let p=pool();if(mode==='pair')p=p.filter(w=>w.d.length);
+ // มาตราที่พลาดบ่อยจะออกบ่อยขึ้น และกระจายให้ครบทุกมาตราที่เลือก
+ const s=me().s,need=f=>{const x=s[f];return x?1-x[0]/x[1]:.5};
+ const by=shuf(S().m).sort((a,b)=>need(b)-need(a)).map(f=>shuf(p.filter(w=>w.f===f))),q=[];
+ while(q.length<S().n&&by.some(b=>b.length))for(const b of by)if(b.length&&q.length<S().n)q.push(b.pop().i);
+ R={mode,q:shuf(q),i:0,n:q.length,res:{}};V='play';prep();draw();
+}
+function prep(){
+ const w=W[R.q[R.i]],k=S().o-1;R.no=[];R.ok=false;R.step=0;R.b='';R.msg='';R.hint=false;R.err=false;
+ if(R.mode==='fill'){const o=KEYS.filter(f=>f!==w.f),r=f=>(M[f][2]===M[w.f][2]?2:0)+(S().m.includes(f)?1:0);
+  R.o=shuf([w.f,...shuf(o).sort((a,b)=>r(b)-r(a)).slice(0,k)])}
+ if(R.mode==='read'){const out=[w];for(const x of shuf(W).sort((a,b)=>(b.w[0]===w.w[0])-(a.w[0]===w.w[0])))if(out.length<=k&&!out.some(y=>y.i===x.i||clash(y,x)))out.push(x);R.o=shuf(out.map(x=>x.i))}
+ if(R.mode==='pair')R.o=shuf([w.w,...shuf(w.d).sort((a,b)=>S().m.includes(b.slice(-1))-S().m.includes(a.slice(-1))).slice(0,k)]);
+ if(R.mode==='spell'){const g=KEYS.filter(f=>f!==w.f&&!w.w.includes(f)),same=g.filter(f=>M[f][2]===M[w.f][2]);R.o=shuf([...w.w,shuf(same.length?same:g)[0]]);R.used=[]}
+}
+const cur=()=>W[R.q[R.i]];
+function log(w,ok,got){
+ if(w.i in R.res)return;R.res[w.i]=ok;const p=me(),s=p.s[w.f]??=[0,0];s[1]++;if(ok)s[0]++;
+ if(!ok){if(got&&got!==w.f&&M[got]){const k=w.f+got;p.c[k]=(p.c[k]||0)+1}R.q.push(w.i)}save();
+}
+function right(w){R.ok=true;log(w,true);R.msg=`<b>ถูกต้อง</b> ${blend(w)}`;sayBlend(w)}
+function wrong(w,got,x){
+ R.err=true;R.no.push(x);log(w,false,got);
+ R.msg=got&&M[got]&&got!==w.f?`<b>${got}</b> ${M[got][3]}<br>แต่คำนี้ <b>${M[w.f][3]}</b> ลองอีกครั้งนะ`:`ยังไม่ใช่ ลองอ่านช้า ๆ <b>${w.b} – ${M[w.f][1]}</b> แล้วเลือกใหม่นะ`;
+}
+function pick(x){
+ const w=cur();if(R.ok)return;R.err=false;
+ if(R.mode==='fill')x===w.f?right(w):wrong(w,x,x);
+ if(R.mode==='pair')x===w.w?right(w):wrong(w,x.slice(-1),x);
+ if(R.mode==='read'){+x===w.i?right(w):wrong(w,null,+x);}
+ if(R.mode==='spell'){const j=+x,c=R.o[j],t=w.w[R.b.length];
+  if(c===t){R.b+=c;R.used.push(j);R.msg='';if(R.b===w.w)right(w)}
+  else{R.err=true;const last=R.b.length===w.w.length-1;log(w,false,last?c:null);
+   R.msg=last?`ตัวสะกดของคำนี้ <b>${M[w.f][3]}</b> ลองอีกครั้งนะ`:R.b?`ต่อจาก <b>${R.b}</b> คือตัวไหนนะ ลองอีกครั้ง`:'ลองดูว่าตัวแรกที่เขียนคือตัวไหน'}}
+ draw();
+}
+function next(){R.i++;if(R.i>=R.q.length){V='done';save()}else prep();draw()}
+// ---------- ภาพ
+// ---------- ภาพวาดฉากและตัวละคร (วาดเองทั้งหมด)
+const OL='stroke="#4a2b20" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"';
+// ลูกค้า: ทรงผม, สีผม, สีผิว, สีเสื้อ, สีกางเกง/กระโปรง, แว่น
+const FOLK=[['fluff','#6b4130','#e8ab82','#58a866','#3f4a66'],['tails','#f58fb5','#ffe0cc','#7d63b8','#463a72'],['bun','#f4f1ea','#f6cba9','#d9593f','#7b3b32',1],['bob','#ffcf4d','#ffdcc0','#4b8fe0','#39466e'],['cap','#33303f','#c98a62','#ffb63d','#4d6b8f'],['bob','#33303f','#f6cba9','#f2708f','#5b469c',1],['bun','#8a4d2c','#ffdcc0','#3bb8a4','#8c5a35'],['fluff','#33303f','#f2c096','#6aa9ec','#6b4130']];
+const HAIR={
+ fluff:['','<path d="M-39-88C-50-112-32-134-14-130C-4-142 18-140 24-129C44-130 48-106 39-88C34-98 26-104 18-102C6-96-8-96-18-103C-28-102-35-98-39-88Z"/>'],
+ tails:['<path d="M-30-108C-62-122-72-88-60-58C-50-62-42-72-36-86ZM30-108C62-122 72-88 60-58C50-62 42-72 36-86Z"/>','<path d="M-39-84C-46-116-24-133 0-133S46-116 39-84C34-96 28-102 22-106C10-98-14-96-26-106C-32-100-36-94-39-84Z"/>'],
+ bun:['<circle cx="0" cy="-136" r="16"/>','<path d="M-39-86C-46-114-24-130 0-130S46-114 39-86C34-104 18-112 0-112S-34-104-39-86Z"/>'],
+ bob:['<path d="M-42-92C-46-128-20-134 0-134S46-128 42-92L44-58C24-50-24-50-44-58Z"/>','<path d="M-39-84C-44-116-22-133 0-133S44-116 39-84C36-94 30-100 24-101H-20C-30-100-36-94-39-84Z"/>'],
+ cap:['<path d="M-40-96C-44-76-40-70-36-66L-30-90ZM40-96C44-76 40-70 36-66L30-90Z"/>','']};
+const chibi=(k,x,y,s=1,joy=0,flip=0)=>{const[h,hc,sk,sh,pt,gl]=FOLK[k%FOLK.length],[bk,fr]=HAIR[h];
+ return`<g transform="translate(${x} ${y}) scale(${flip?-s:s} ${s})" ${OL}><ellipse cx="0" cy="0" rx="32" ry="7" fill="#4a2b20" opacity=".22" stroke="none"/><g class="${joy?'joy':''}"><g fill="${hc}">${bk}</g>
+<path d="M-13-24V-4h11V-22H2V-4H13V-24Z" fill="${sk}"/><path d="M-17-5h15v6h-18zM2-5h14l3 6H2z" fill="#6b4130"/>
+<path d="${joy?'M-18-52L-36-70M18-52L36-70':'M-18-50Q-30-42-27-30M18-50Q30-42 27-30'}" stroke-width="13"/><path d="${joy?'M-18-52L-36-70M18-52L36-70':'M-18-50Q-30-42-27-30M18-50Q30-42 27-30'}" stroke="${sk}" stroke-width="7"/>
+<path d="M-19-36H19L21-17H-21Z" fill="${pt}"/><path d="M-19-58H19L20-30H-20Z" fill="${sh}"/><path d="M8-56H19L20-32H11Z" fill="#4a2b20" opacity=".16" stroke="none"/>
+<circle cx="-39" cy="-84" r="7" fill="${sk}"/><circle cx="39" cy="-84" r="7" fill="${sk}"/><path d="M-39-90C-39-120-20-126 0-126S39-120 39-90C39-64 20-55 0-55S-39-64-39-90Z" fill="${sk}"/>
+<g fill="${hc}">${fr}</g>${h==='cap'?`<path d="M-41-96C-42-126-22-136 0-136S42-126 41-96Z" fill="#e4572e"/><path d="M-6-98C10-108 46-106 54-94C36-90 8-90-6-98Z" fill="#c43d1b"/>`:'<path d="M-22-122Q-12-127-2-126" stroke="#fff" opacity=".55" fill="none"/>'}
+<g stroke="none"><ellipse cx="-24" cy="-70" rx="7" ry="4.5" fill="#f2806f" opacity=".6"/><ellipse cx="24" cy="-70" rx="7" ry="4.5" fill="#f2806f" opacity=".6"/>${joy?'':`<ellipse cx="-15" cy="-82" rx="5" ry="7.5" fill="#3a2119"/><ellipse cx="15" cy="-82" rx="5" ry="7.5" fill="#3a2119"/><circle cx="-13" cy="-85" r="2.2" fill="#fff"/><circle cx="17" cy="-85" r="2.2" fill="#fff"/>`}</g>
+${joy?'<path d="M-21-80Q-15-88-9-80M9-80Q15-88 21-80" fill="none"/><path d="M-7-71H7Q5-61 0-61T-7-71Z" fill="#c93a4b"/>':'<path d="M-4-67Q0-63 4-67" fill="none"/>'}${gl?'<g fill="#fff" fill-opacity=".25"><circle cx="-15" cy="-81" r="12"/><circle cx="15" cy="-81" r="12"/></g><path d="M-3-82H3"/>':''}</g></g>`};
+const bush=(x,y)=>`<g transform="translate(${x} ${y})" ${OL}><path d="M-62-22C-74-50-52-60-50-78C-44-98-26-92-24-76C-20-104 12-110 16-80C22-96 44-92 44-72C62-60 66-40 60-22Z" fill="#5fb06a"/><path d="M-42-40Q-40-54-32-60M-2-36Q0-60 6-70M34-38Q36-50 40-56" fill="none" stroke="#a5dc8d"/><path d="M-72-28H72L62 8H-62Z" fill="#8f9fc6"/><path d="M-72-28H72L69-16H-69Z" fill="#b5c1e2"/></g>`;
+const tiles=(y,h)=>`<rect y="${y}" width="1000" height="${h}" fill="#f6d3a2"/><g stroke="#e3b27d" stroke-width="3" fill="none">${[...Array(16)].map((_,i)=>`<path d="M${i*130-900} ${y}l${h*1.9} ${h}M${i*130-100} ${y}l${-h*1.9} ${h}"/>`).join('')}</g><path d="M0 ${y}H1000" stroke="#b98a63" stroke-width="5"/>`;
+// ช้างมาสคอตหน้าร้าน
+const eleph=`<g transform="translate(682 402) scale(.86)" ${OL}><ellipse cx="0" cy="4" rx="110" ry="14" fill="#4a2b20" opacity=".2" stroke="none"/><path d="M-78 0C-100-60-80-130 0-132S100-60 78 0Z" fill="#8fb4e8"/><path d="M-44 0C-52-50-34-84 0-84S52-50 44 0Z" fill="#dce9fb"/><path d="M-70-2C-92-4-92-40-62-40S-34-4-70-2ZM70-2C92-4 92-40 62-40S34-4 70-2Z" fill="#a9c7f1"/><ellipse cx="-64" cy="-20" rx="12" ry="9" fill="#f7a8c0" stroke="none"/><ellipse cx="64" cy="-20" rx="12" ry="9" fill="#f7a8c0" stroke="none"/>
+<path d="M-66-190C-130-240-158-170-128-130C-112-108-80-112-66-134ZM66-190C130-240 158-170 128-130C112-108 80-112 66-134Z" fill="#8fb4e8"/><path d="M-78-182C-118-208-132-168-114-142C-102-128-86-130-76-144ZM78-182C118-208 132-168 114-142C102-128 86-130 76-144Z" fill="#f7a8c0"/>
+<path d="M-78-160C-78-214-44-232 0-232S78-214 78-160S42-104 0-104S-78-108-78-160Z" fill="#a9c7f1"/><path d="M40-222C74-208 80-180 78-160C77-124 50-108 20-105C56-124 66-170 40-222Z" fill="#8fb4e8" stroke="none"/><path d="M-17-160C-20-120-26-96-6-84C14-76 34-84 32-104C22-98 14-104 16-124L17-160" fill="#a9c7f1"/><path d="M-15-138H14M-17-120H13" fill="none" stroke="#7599d1"/>
+<g stroke="none"><ellipse cx="-38" cy="-168" rx="8" ry="11" fill="#3a2119"/><ellipse cx="38" cy="-168" rx="8" ry="11" fill="#3a2119"/><circle cx="-35" cy="-172" r="3.4" fill="#fff"/><circle cx="41" cy="-172" r="3.4" fill="#fff"/><ellipse cx="-52" cy="-142" rx="13" ry="8" fill="#f2806f" opacity=".6"/><ellipse cx="54" cy="-142" rx="13" ry="8" fill="#f2806f" opacity=".6"/></g>
+<path d="M-46-222C-86-238-74-286-38-280C-26-306 28-306 38-280C74-286 86-238 46-222Z" fill="#fff8ea"/><path d="M-48-226H48V-206Q0-194-48-206Z" fill="#f2708f"/><path d="M-18-262V-240M4-266V-240M24-258V-240" fill="none" stroke="#dcc9ad"/><path d="M0-94L-30-110V-76ZM0-94L30-110V-76Z" fill="#e4435a" transform="translate(0 6)"/><circle cy="-88" r="7" fill="#ffc94d"/></g>`;
+const cafe=`<g transform="translate(395 0)" ${OL}><rect x="-170" y="150" width="340" height="250" rx="16" fill="#5fcfb4"/><path d="M130 150h24a16 16 0 0 1 16 16v234h-40z" fill="#3aa88f" stroke="none"/>
+<path d="M-128 168C-150 60-80 6 0 6S150 60 128 168Z" fill="#ffc94d"/><path d="M70 28C142 62 140 130 128 168H84C104 120 104 70 70 28Z" fill="#ee9f2f" stroke="none"/><path d="M128 78C196 60 204 130 124 142" fill="none" stroke-width="24"/><path d="M128 78C196 60 204 130 124 142" fill="none" stroke="#ffc94d" stroke-width="16"/><path d="M-128 122C-176 116-170 74-202 62L-184 42C-140 56-146 78-116 78Z" fill="#ffc94d"/>
+<rect x="-74" y="50" width="148" height="76" rx="22" fill="#7d63b8"/><rect x="-62" y="60" width="124" height="56" rx="14" fill="#8fe3f2"/><path d="M-50 108L-8 64M-34 110L2 72" stroke="#fff" stroke-width="7" opacity=".7"/><path d="M-32 88Q-24 76-16 88M18 88Q26 76 34 88M-8 95Q1 105 10 95" fill="none" stroke="#3f3580" stroke-width="6"/>
+<path d="M-186 168H186V206H-186Z" fill="#fff8ea"/>${[-186,-124,-62,0,62,124].map((x,i)=>`<path d="M${x} 168h62v44a31 24 0 0 1-62 0z" fill="${i%2?'#fff8ea':'#f2708f'}"/>`).join('')}
+<rect x="-146" y="252" width="118" height="92" rx="12" fill="#7d63b8"/><rect x="-136" y="262" width="98" height="72" rx="7" fill="#ffe9a8"/><path d="M-126 326L-86 270" stroke="#fff" stroke-width="8"/><path d="M-120 334v-20h28v20zM-82 334v-28h30v28z" fill="#f58fb5"/><circle cx="-67" cy="301" r="6" fill="#e4435a"/><circle cx="-106" cy="309" r="6" fill="#ffc94d"/>
+<path d="M22 400V274a46 40 0 0 1 92 0v126z" fill="#4b8fe0"/><path d="M36 400V278a32 28 0 0 1 64 0v122z" fill="#2f5a9c"/><circle cx="92" cy="340" r="4" fill="#ffc94d"/></g>`;
+const lamp=x=>`<g ${OL}><path d="M${x} 404V150" stroke-width="16"/><path d="M${x} 404V150" stroke="#7a7fa8" stroke-width="9"/><path d="M${x-14} 404h28v-14h-28z" fill="#7a7fa8"/><circle cx="${x}" cy="132" r="25" fill="#fff6cf"/><path d="M${x-22} 116Q${x} 88 ${x+22} 116Z" fill="#7a7fa8"/></g>`;
+const wall=h=>`<rect width="1000" height="${h}" fill="#cfd0f0"/><path d="M0 0H1000V26H0Z" fill="#b3b3e0"/>${[20,160,850,980].map(x=>`<g ${OL} stroke="#8f8fc4"><path d="M${x-40} ${h-90}V${h-210}a40 40 0 0 1 80 0v120z" fill="#e9eafc"/><path d="M${x} ${h-90}V${h-250}M${x-40} ${h-170}h80" fill="none"/><path d="M${x-52} ${h-92}h104v14h-104z" fill="#b3b3e0"/></g>`).join('')}`;
+const street=(body='',top=0)=>`<svg class="bg" viewBox="0 ${-top} 1000 ${620+top}" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect y="${-top}" width="1000" height="${top+2}" fill="#b3b3e0"/>${wall(400)}${tiles(396,224)}${body}</svg>`;
+const HOMEART=street(lamp(170)+cafe+eleph+lamp(905)+bush(80,470)+bush(930,520)+chibi(2,372,432,.92)+chibi(4,310,450,.95)+chibi(3,424,464,.98)+chibi(7,356,490,1.02)+chibi(1,470,510,1.06)+chibi(5,402,540,1.1)+chibi(0,300,580,1.15)+chibi(6,605,560,1.2,1),95);
+const PLAYART=street(bush(120,440)+bush(880,440));
+const queue=(i,joy,cls)=>`<svg class="queue ${cls}" viewBox="0 0 230 200" aria-hidden="true">${chibi(i+2,38,158,.82)}${chibi(i+1,88,174,.94)}${chibi(i,162,192,1.22,joy)}</svg>`;
+const CAKE=`<svg viewBox="0 0 210 150" aria-hidden="true"><g ${OL}><ellipse cx="105" cy="130" rx="100" ry="16" fill="#fff"/><ellipse cx="105" cy="126" rx="78" ry="9" fill="#d9def5" stroke="none"/><path d="M24 48V118Q105 138 186 118V48Z" fill="#ffd98a"/><path d="M164 48h22v70q-10 4-22 6z" fill="#eab35c" stroke="none"/><path d="M20 44C20 14 190 14 190 44V60a13 13 0 0 1-26 2a13 13 0 0 1-26 6a13 13 0 0 1-28 3a13 13 0 0 1-28-2a13 13 0 0 1-28-5a13 13 0 0 1-34-6Z" fill="#f58fb5"/><path d="M42 34Q70 26 100 26" stroke="#fff" fill="none"/><path d="M146 24C132 14 138 2 150 4C164 0 170 12 160 24Z" fill="#e4435a"/><path d="M150 4l-6-4M152 4l8-3" stroke="#4d9b4f"/></g></svg>`;
+const CUP=k=>`<svg viewBox="0 0 150 150" aria-hidden="true"><g ${OL} ${k?'':'stroke-dasharray="9 7"'}><ellipse cx="68" cy="136" rx="62" ry="11" fill="#fff"/><path d="M112 58C156 50 154 112 106 108" fill="none" stroke-width="${k?17:3.5}"/>${k?'<path d="M112 58C156 50 154 112 106 108" fill="none" stroke="#4b8fe0" stroke-width="10"/>':''}<path d="M12 34H122C122 90 116 116 98 132H36C18 116 12 90 12 34Z" fill="${k?'#4b8fe0':'#ffffffb0'}"/>${k?'<path d="M100 34h22c0 56-6 82-24 98H80c16-18 22-50 20-98z" fill="#2f6bbb" stroke="none"/><ellipse cx="67" cy="34" rx="55" ry="10" fill="#fff3dc"/><path d="M50 18q-7-7 0-14M80 18q-7-7 0-14" fill="none" stroke="#fff"/>':''}</g></svg>`;
+const tray=(a,b,c='')=>`<div class="counter"><div class="dish">${CAKE}<b>${a}</b></div>${b===null?'':`<div class="dish cup ${c}">${CUP(!!b)}<b>${b||'?'}</b></div>`}</div>`;
+const hl=w=>S().col?`${w.slice(0,-1)}<span class="f">${w.slice(-1)}</span>`:w;
+const dot=c=>/[ัิ-ฺ็-๎]/.test(c)?'◌'+c:c;
+const btn=(a,t,c='',x='')=>`<button data-a="${a}" class="${c}" ${x}>${t}</button>`;
+const who=()=>Object.keys(D.pl).map(n=>`<option ${n===D.cur?'selected':''}>${esc(n)}</option>`).join('');
+const views={
+home(){return`<section class="scene home">${HOMEART}<div class="w"><div class="row sp"><h1 class="board">คาเฟ่ตัวสะกด</h1>${btn('teacher','สำหรับครู')}</div></div></section>
+<section class="ground"><div class="w"><div class="row" style="margin-bottom:20px"><p style="margin:0;flex:1 1 300px">ลูกค้ามาต่อแถวสั่งคำ เค้กคือพยัญชนะกับสระ แก้วสีน้ำเงินคือตัวสะกด เสิร์ฟให้ถูกแล้วอ่านเป็นคำ</p><label class="lbl" for="who">คนเล่น</label><select id="who">${who()}</select></div>
+<h2>เลือกตัวสะกดที่จะฝึก</h2><div class="row chips" style="margin-bottom:10px">${KEYS.map(k=>btn('m:'+k,`<big>${k}</big> ${M[k][0]}`,'',`aria-pressed="${S().m.includes(k)}"`)).join('')}</div>
+<div class="row" style="margin-bottom:26px">${btn('g:งนม','ชุด ง น ม')}${btn('g:ยว','ชุด ย ว')}${btn('g:กดบ','ชุด ก ด บ')}${btn('g:'+KEYS.join(''),'ทั้ง 8 มาตรา')}</div>
+<h2>เลือกเกม</h2><div class="modes">${Object.entries(MODES).map(([k,m])=>btn('go:'+k,`${pic(m[2])}<span>${m[0]}<small>${m[1]}</small></span>`)).join('')}</div>
+${voice?'':'<p class="note">อุปกรณ์นี้ยังไม่พบเสียงอ่านภาษาไทย เกมเล่นได้ตามปกติ โดยให้ครูอ่านออกเสียงแทน ดูวิธีเปิดเสียงได้ที่หน้าสำหรับครู</p>'}</div></section>`},
+play(){const w=cur(),m=R.mode;let top='',bot='',sh=R.err?'shake':'';
+ const im=pic(w.img,'pic','ภาพของคำที่ต้องตอบ'),listen=voice?btn('say','ฟังเสียง'):'',fresh=!R.ok&&!R.no.length&&!R.b&&!R.hint&&!R.step&&!R.err;
+ const whole=`<span class="big">${w.h}<span class="f">${w.f}</span></span>`,talk=x=>`<div class="talk">${queue(R.i,R.ok||R.step===2,fresh?'come':'')}<div class="bub">${x}</div></div>`;
+ if(m==='learn'){top=talk(im+(R.step===2?whole:''))+(tray(w.b,R.step?w.f:null,R.step===1?'in':''));
+  bot=`<p class="say">${['อ่านเค้กก่อน: <b>'+w.b+'</b>','เติมแก้วตัวสะกด <b>'+w.f+'</b> ('+M[w.f][0]+')<br>'+M[w.f][3],'<b>'+blend(w)+'</b>'+(w.ch?'<br>คำนี้สระเปลี่ยนรูปเมื่อมีตัวสะกด':'')][R.step]}</p><div class="opts">${voice?btn('say','ฟังอีกครั้ง'):''}${R.step<2?btn('step',R.step?'อ่านเป็นคำ':'เติมตัวสะกด','go'):btn('next','คำต่อไป','go')}</div>`}
+ else{
+  if(m==='fill')top=talk(im+(R.ok?whole:''))+tray(w.b,R.ok?w.f:'',R.ok?'in':sh);
+  if(m==='read')top=talk(`<span class="big ${sh}">${hl(w.w)}</span>`)+'<p class="q">ลูกค้าสั่งคำนี้ เลือกภาพให้ตรง</p>';
+  if(m==='pair')top=talk(im+(R.ok?whole:''))+'<p class="q">ลูกค้าสั่งภาพนี้ เขียนด้วยคำไหน</p>';
+  if(m==='spell')top=talk(im+(R.b?`<span class="big">${R.b}</span>`:''))+`<div class="slots ${sh}">${[...w.w].map((c,i,a)=>`<span class="${i===a.length-1?'t':''}">${i<R.b.length?dot(c):''}</span>`).join('')}</div>`;
+  const cl=(x,a)=>(R.ok&&x===a?'yes ':'')+(R.no.includes(x)?'no ':''),ds=x=>R.ok||R.no.includes(x)?'disabled':'';
+  const o=R.o.map((x,j)=>m==='fill'?btn('p:'+x,x,cl(x,w.f),ds(x)):m==='pair'?btn('p:'+x,hl(x),cl(x,w.w),ds(x)):m==='read'?btn('p:'+x,pic(W[x].img),'p '+cl(x,w.i),`${ds(x)} aria-label="ภาพที่ ${j+1}"`):btn('p:'+j,dot(x),R.used.includes(j)?'no':'',R.ok||R.used.includes(j)?'disabled':'')).join('');
+  const h={fill:'ดูภาพ พูดคำออกมา แล้วสังเกตปากตอนจบคำ',read:'อ่านส่วนหน้าก่อน แล้วเติมเสียงตัวสะกด',pair:'พูดชื่อภาพช้า ๆ แล้วดูตัวท้ายของแต่ละคำ',spell:'แตะตัวอักษรตามลำดับที่เขียน ช่องสีน้ำเงินคือตัวสะกด'}[m];
+  bot=`<div class="opts">${o}</div><p class="say">${R.msg||(R.hint?`แจกลูกคำ: <b>${w.b} – ${M[w.f][1]}</b>`:h)}</p><div class="opts row">${m==='read'?(R.ok?listen:R.hint?'':btn('hint','ช่วยแจกลูกคำ')):listen}${R.ok?btn('next',R.i+1<R.q.length?'ข้อต่อไป':'ดูผล','go'):''}</div>`}
+ return`<section class="scene stage">${PLAYART}<div class="w row" style="flex-wrap:nowrap">${btn('home','ออก')}<div class="bar" role="img" aria-label="ข้อ ${R.i+1} จาก ${R.q.length}"><i style="width:${R.i/R.q.length*100}%"></i></div><span class="lbl">${R.i+1}/${R.q.length}</span></div>${top}</section><section class="ground"><div class="w">${bot}</div></section>`},
+done(){const ids=Object.keys(R.res),good=ids.filter(i=>R.res[i]).length,L=R.mode==='learn',list=L?[...new Set(R.q)]:ids;
+ return`<section class="scene stage">${PLAYART}<div class="w" style="text-align:center"><h1>เสิร์ฟครบแล้ว</h1><p style="font-size:20px;margin:0 auto">${L?`ฝึกผสมเสียงครบ ${list.length} คำ`:`ตอบถูกตั้งแต่ครั้งแรก <b>${good} จาก ${ids.length} คำ</b>`}</p></div><svg style="display:block;width:min(100%,620px);margin:auto" viewBox="0 0 480 190" aria-hidden="true">${[0,1,2,3,4].map(i=>chibi(i,60+i*90,182,1.1,1)).join('')}</svg></section><section class="ground"><div class="w"><h2>อ่านคำทั้งหมดอีกครั้ง</h2><ul class="words">${list.map(i=>{const w=W[i];return`<li>${pic(w.img)}<span>${w.w}</span>${!L&&!R.res[i]?'<small>ฝึกเพิ่ม</small>':''}</li>`}).join('')}</ul><div class="row">${btn('go:'+R.mode,'เล่นอีกรอบ','go')}${btn('home','เลือกเกมอื่น')}</div></div></section>`},
+teacher(){const p=me(),c=Object.entries(p.c).sort((a,b)=>b[1]-a[1]).slice(0,5),s=S(),ck=(k,t,d)=>`<label class="ck" for="${k}"><input type="checkbox" id="${k}" ${s[k]?'checked':''}><span><b>${t}</b><br>${d}</span></label>`,sel=(k,a)=>`<select id="${k}">${a.map(([v,t])=>`<option value="${v}" ${s[k]==v?'selected':''}>${t}</option>`).join('')}</select>`;
+ return`<div class="w" style="padding-block:18px 40px"><div class="row sp"><h1>สำหรับครู</h1>${btn('home','กลับหน้าเกม')}</div>
+<div class="panel"><h2>ผลการฝึก</h2><div class="row"><label class="lbl" for="who">นักเรียน</label><select id="who">${who()}</select></div>
+<p style="margin-top:12px">นับเฉพาะคำตอบครั้งแรกของแต่ละคำ ไม่รวมเกมผสมเสียง</p>${KEYS.map(k=>{const x=p.s[k];return`<div class="st"><span><b>${k}</b> ${M[k][0]}</span><span class="bar"><i style="width:${x?x[0]/x[1]*100:0}%"></i></span><span>${x?`ถูก ${x[0]}/${x[1]}`:'ยังไม่ได้เล่น'}</span></div>`}).join('')}
+<h3 style="margin-top:16px">ตัวสะกดที่สับสนบ่อย</h3>${c.length?c.map(([k,n])=>`<div class="row" style="margin-bottom:8px"><span>คำที่ลงท้าย <b>${k[0]}</b> ตอบเป็น <b>${k[1]}</b> ${n} ครั้ง</span>${btn('g:'+k,`ฝึกเฉพาะ ${k[0]} กับ ${k[1]}`)}</div>`).join(''):'<p>ยังไม่มีข้อมูล เมื่อเล่นแล้วตอบผิด คู่ที่สับสนจะขึ้นตรงนี้</p>'}
+<div class="row" style="margin-top:16px">${btn('clear',arm==='clear'?'แตะอีกครั้งเพื่อล้างผล':'ล้างผลของคนนี้')}${Object.keys(D.pl).length>1?btn('del',arm==='del'?'แตะอีกครั้งเพื่อลบ':'ลบชื่อนี้'):''}</div></div>
+<div class="panel"><h2>เพิ่มนักเรียน</h2><form class="row" id="add"><label class="sr" for="nm">ชื่อนักเรียน</label><input id="nm" maxlength="24" placeholder="ชื่อเล่นหรือเลขที่" value="${esc(draft)}" autocomplete="off"><button class="go">เพิ่ม</button></form><p class="note" style="margin:10px 0 0">ชื่อและผลเก็บอยู่ในเบราว์เซอร์ของเครื่องนี้เท่านั้น ไม่ตามไปเครื่องอื่น และจะหายไปถ้าล้างข้อมูลเบราว์เซอร์</p></div>
+<div class="panel"><h2>ปรับความยาก</h2><div class="row"><label for="n">จำนวนคำต่อรอบ</label>${sel('n',[4,6,8,10].map(x=>[x,x+' คำ']))}<label for="o">ตัวเลือกต่อข้อ</label>${sel('o',[[2,'2 ตัวเลือก'],[3,'3 ตัวเลือก']])}<label for="rate">ความเร็วเสียง</label>${sel('rate',[[.5,'ช้ามาก'],[.7,'ช้า'],[.95,'ปกติ']])}</div>
+${ck('ch','รวมคำที่สระเปลี่ยนรูป','เช่น มด (โมะ + ด) ฟัน (ฟะ + น) เป็ด (เปะ + ด) ควรเปิดเมื่ออ่านคำสระคงรูปได้คล่องแล้ว')}${ck('tone','รวมคำที่มีวรรณยุกต์','ได้แก่ ข้าว ข่าว ว่าว และ ยิ้ม')}${ck('col','เน้นสีตัวสะกด','ให้ตัวสะกดในคำเป็นสีน้ำเงิน ปิดเมื่อพร้อมอ่านแบบไม่มีตัวช่วย')}</div>
+<div class="panel"><h2>ลำดับการฝึกที่แนะนำ</h2><ol><li>เริ่มที่ 2 ตัวสะกดที่เสียงต่างกันชัด เช่น ม กับ ก</li><li>เล่นผสมเสียงก่อน ให้นักเรียนพูดตามทีละส่วน แล้วจึงเล่นเติมตัวสะกด</li><li>ต่อด้วยอ่านแล้วเลือกภาพ และเรียงคำ</li><li>เมื่อคล่อง ให้ฝึกคู่ที่เสียงใกล้กัน เช่น น กับ ม ในเกมคู่คำสับสน</li></ol></div>
+<div class="panel"><h2>เสียงอ่าน</h2><p>${voice?'พบเสียงภาษาไทยในอุปกรณ์นี้แล้ว':'ยังไม่พบเสียงภาษาไทยในอุปกรณ์นี้ ให้เพิ่มเสียงพูดภาษาไทยในการตั้งค่าของเครื่อง (หัวข้อการแปลงข้อความเป็นเสียงพูด) แล้วเปิดหน้านี้ใหม่'} เกมใช้เสียงสังเคราะห์ของเครื่อง จึงอาจออกเสียงบางพยางค์ไม่ชัด ครูควรออกเสียงเป็นแบบอย่างควบคู่กัน</p>${voice?btn('test','ลองฟัง ปา – กอ – ปาก'):''}</div>
+<p class="note">ภาพประกอบ: Fluent Emoji โดย Microsoft (สัญญาอนุญาต MIT)</p></div>`}};
+function draw(top){app.innerHTML=views[V]();if(V==='play'){$('#live').textContent=$('.say')?.textContent||'';if(R.ok||R.mode==='learn')$('[data-a=next],[data-a=step]')?.focus({preventScroll:true})}if(top)scrollTo(0,0)}
+app.addEventListener('click',e=>{
+ const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const[a,x]=b.dataset.a.split(':'),s=S(),was=arm;arm='';
+ if(a==='go'){start(x);if(x==='learn')say(cur().b);scrollTo(0,0)}
+ else if(a==='p')pick(x);
+ else if(a==='next'){next();if(V==='play'&&R.mode==='learn')say(cur().b);scrollTo(0,0)}
+ else if(a==='step'){R.step++;const w=cur();draw();R.step===1?say(M[w.f][1]):sayBlend(w)}
+ else if(a==='say'){const w=cur();R.mode==='learn'?R.step===0?say(w.b):R.step===1?say(M[w.f][1]):sayBlend(w):say(w.w)}
+ else if(a==='hint'){R.hint=true;draw()}
+ else if(a==='m'){s.m=s.m.includes(x)?s.m.length>1?s.m.filter(k=>k!==x):s.m:KEYS.filter(k=>k===x||s.m.includes(k));save();draw();$(`[data-a="m:${x}"]`).focus()}
+ else if(a==='g'){s.m=[...x];save();const t=V==='teacher';V='home';draw(t)}
+ else if(a==='home'||a==='teacher'){syn?.cancel();V=a;R=null;draw(1)}
+ else if(a==='test')say('ปา','กอ','ปาก');
+ else if(a==='clear'||a==='del'){if(was!==a)arm=a;else if(a==='clear')D.pl[D.cur]={};else{delete D.pl[D.cur];D.cur=Object.keys(D.pl)[0]}save();draw();$(`[data-a=${a}]`)?.focus()}
+});
+app.addEventListener('change',e=>{const t=e.target,k=t.id;if(k==='nm')return;if(k==='who'){D.cur=t.value;arm='';save();draw();$('#who').focus();return}S()[k]=t.type==='checkbox'?t.checked:+t.value;save()});
+app.addEventListener('input',e=>{if(e.target.id==='nm')draft=e.target.value});
+app.addEventListener('submit',e=>{e.preventDefault();const n=draft.trim();if(!n)return;if(!Object.hasOwn(D.pl,n))Object.defineProperty(D.pl,n,{value:{},enumerable:true,configurable:true,writable:true});D.cur=n;draft='';save();draw()});
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({V,R,draft}));
+const boot=d=>{if(d?.V&&views[d.V]&&(d.R||!/play|done/.test(d.V))){V=d.V;R=d.R;draft=d.draft||''}find();syn?.addEventListener?.('voiceschanged',find);draw()};
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}</script></body></html>
